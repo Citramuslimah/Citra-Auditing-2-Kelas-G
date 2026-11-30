@@ -44,15 +44,14 @@ Artefak audit sampling siklus penjualan & penagihan PT Sol Utama:
 ## Pertemuan 3 – File HTML (Anatomi dan Book 3D)
 - **anatomi_interaktif_mesin_audit_siklus_penjualan.html**: anatomi interaktif mesin inspeksi audit siklus penjualan PT NJD (Arens Bab 14).
 - **buku_hidup_3d_interaktif_audit_siklus_penjualan_pt_njd.html**: buku hidup 3D interaktif studi kasus PT NJD.
-Unduh file HTML-nya lalu buka di browser untuk melihat hasilnya.
 
 ## Pertemuan 4 – Diagram Arsitektur & Simulasi Isometrik 3D
-- **Lane_1_Architecture_Diagram_-_Perencanaan_Sampling_Audit_C.html**: diagram arsitektur interaktif perencanaan sampling audit Bab 17 (Lane 1). Unduh lalu buka di browser untuk melihatnya.
+- **Lane_1_Architecture_Diagram_-_Perencanaan_Sampling_Audit_C.html**: diagram arsitektur interaktif perencanaan sampling audit Bab 17 (Lane 1).
 - **Laporan penjelasan diagram**: Google Docs buat laporan penjelasan atas diagram virtual di s....
 - **Folder proyek simulasi isometrik**: pt.-abc-—-simulasi-pabrik-mebel-isometric-3d-&-audit-persediaan.
 
 ## Pertemuan 5 – Diorama 3D Interaktif / Game Audit
-- **Diorama_3D_Interaktif_Audit_Siklus_Penjualan_PT_Nusantara_.html**: diorama 3D interaktif siklus penjualan & penagihan PT Nusantara Jaya Distribusi (unduh lalu buka di browser).
+- **Diorama_3D_Interaktif_Audit_Siklus_Penjualan_PT_Nusantara_.html**: diorama 3D interaktif siklus penjualan & penagihan PT Nusantara Jaya Distribusi.
 - **laporan-audit-siklus-penjualan-pt-njd.txt**: laporan lengkap hasil pemeriksaan & kertas kerja audit PT NJD.
 - **Folder proyek game audit**: audit-quest_-pt-nusantara-jaya-distribusi.
 
