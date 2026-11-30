@@ -49,11 +49,17 @@ Artefak audit sampling siklus penjualan & penagihan PT Sol Utama:
 - **Lane_1_Architecture_Diagram_-_Perencanaan_Sampling_Audit_C.html**: diagram arsitektur interaktif perencanaan sampling audit Bab 17 (Lane 1).
 - **Laporan penjelasan diagram**: Google Docs buat laporan penjelasan atas diagram virtual di s....
 - **Folder proyek simulasi isometrik**: pt.-abc-—-simulasi-pabrik-mebel-isometric-3d-&-audit-persediaan.
+  
+**Link Diagram Arsitektur:** https://notebooklm.link.google/Y79DlQm914KO
+
+**Link Isomestrik 3D:** https://ai.studio/apps/15ff7fc5-79e5-407e-9fd4-e0523f1b1c27
 
 ## Pertemuan 5 – Diorama 3D Interaktif / Game Audit
 - **Diorama_3D_Interaktif_Audit_Siklus_Penjualan_PT_Nusantara_.html**: diorama 3D interaktif siklus penjualan & penagihan PT Nusantara Jaya Distribusi.
 - **laporan-audit-siklus-penjualan-pt-njd.txt**: laporan lengkap hasil pemeriksaan & kertas kerja audit PT NJD.
 - **Folder proyek game audit**: audit-quest_-pt-nusantara-jaya-distribusi.
+
+**Link Diorama 3D:** https://ai.studio/apps/3b0fa3d6-0774-4376-8001-b549cd6ef3b5
 
 ## Pertemuan 6 – Video AI
 Berisi materi pembuatan video edukasi mengenai Audit Siklus Penjualan dan Penagihan (Sales and Collection Cycle):
