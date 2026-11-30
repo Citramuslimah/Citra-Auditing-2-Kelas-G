@@ -1,0 +1,6 @@
+{
+  "name": "PT. ABC — Simulasi Pabrik Mebel Isometric 3D & Audit Persediaan",
+  "description": "Simulasi visual Isometric 3D interaktif tata letak pabrik, arus fisik barang, pengendalian internal, dan pemeriksaan audit persediaan PT. ABC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

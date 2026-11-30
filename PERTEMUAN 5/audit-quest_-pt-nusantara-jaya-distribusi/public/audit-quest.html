@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUDIT QUEST: Siklus Penjualan PT Nusantara Jaya Distribusi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Poppins', system-ui, sans-serif;
+      background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 100%);
+      color: #0F2942; user-select: none;
+    }
+    #gameCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    #labelLayer { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+
+    .tooltip-3d {
+      pointer-events: none;
+      background: #004E89; color: #FFFFFF;
+      border: 1.5px solid #FF6B35; border-radius: 8px;
+      padding: 4px 10px; font-size: 11px; font-weight: 600;
+      white-space: nowrap; box-shadow: 0 4px 12px rgba(0, 35, 68, 0.25);
+    }
+    .tooltip-3d.zone {
+      background: rgba(255,255,255,0.95); color: #004E89;
+      border-color: #004E89; font-family: 'Montserrat', sans-serif;
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+    }
+    .tooltip-3d.anomaly { background: #EF476F; border-color: #FFD166; }
+    .tooltip-3d.verified { background: #06D6A0; color: #053328; border-color: #004E89; }
+
+    #loadingScreen {
+      position: fixed; inset: 0; z-index: 60;
+      background: linear-gradient(180deg, #87CEEB 0%, #E0F7FA 100%);
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+    .load-card {
+      background: #FFFFFF; border: 2px solid #004E89; border-radius: 18px;
+      padding: 24px 28px; width: 310px; text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 40, 71, 0.16);
+    }
+    .load-bar-bg {
+      height: 10px; background: #E2E8F0; border-radius: 999px;
+      margin-top: 14px; overflow: hidden;
+    }
+    .load-bar-fill {
+      height: 100%; width: 35%; background: #FF6B35; border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    #ui-overlay {
+      position: fixed; inset: 0; z-index: 15; pointer-events: none;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
+    }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+
+    .panel-left {
+      pointer-events: auto; width: 280px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #FF6B35; border-radius: 16px;
+      box-shadow: 0 10px 26px rgba(0, 40, 71, 0.15); overflow: hidden;
+    }
+    .panel-header {
+      background: #004E89; color: #FFFFFF; padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .panel-header h2 { font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 800; }
+    .panel-sub { font-size: 10px; color: #FFD166; font-weight: 700; text-transform: uppercase; }
+    .progress-track { height: 6px; background: #E2E8F0; }
+    .progress-fill { height: 100%; width: 0%; background: #06D6A0; transition: width 0.25s ease; }
+
+    .checklist { padding: 8px; max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+    .check-item {
+      display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+      border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+      border: 1px solid transparent; background: transparent; text-align: left; width: 100%;
+    }
+    .check-item:hover { background: #F1F5F9; }
+    .check-item.done { background: rgba(6, 214, 160, 0.16); color: #065F46; }
+    .check-item.anom { background: rgba(239, 71, 111, 0.12); color: #9F1239; }
+    .badge-dot { width: 10px; height: 10px; border-radius: 50%; background: #FF6B35; flex-shrink: 0; }
+    .check-item.done .badge-dot { background: #06D6A0; }
+    .check-item.anom .badge-dot { background: #EF476F; }
+
+    .hud-right { pointer-events: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .stat-box {
+      background: rgba(255,255,255,0.94); border: 2px solid #004E89;
+      border-radius: 14px; padding: 7px 14px; display: flex; gap: 14px;
+      box-shadow: 0 6px 18px rgba(0,40,71,0.12);
+    }
+    .stat-label { font-size: 10px; text-transform: uppercase; color: #64748B; font-weight: 700; }
+    .stat-val { font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 800; color: #004E89; font-variant-numeric: tabular-nums; }
+    .btn-hud {
+      background: #FFFFFF; border: 2px solid #004E89; color: #004E89;
+      border-radius: 12px; padding: 9px 13px; font-size: 12px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(0,40,71,0.1);
+    }
+    .btn-hud.warn { border-color: #FF6B35; color: #FF6B35; }
+    .btn-hud:hover { filter: brightness(0.96); }
+
+    .dock-bottom {
+      pointer-events: auto; margin: 0 auto; width: min(880px, 94vw);
+      background: rgba(255,255,255,0.95); border: 2px solid #004E89;
+      border-radius: 16px; padding: 10px 14px;
+      box-shadow: 0 10px 28px rgba(0,40,71,0.16);
+    }
+    .dock-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .zone-btn {
+      border: none; background: #F1F5F9; color: #334155;
+      padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .zone-btn.active { background: #FF6B35; color: #FFFFFF; }
+    .aje-bar {
+      margin-top: 8px; padding-top: 8px; border-top: 1px solid #E2E8F0;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11px;
+    }
+    .aje-pill {
+      background: rgba(6,214,160,0.18); border: 1px solid #06D6A0; color: #065F46;
+      padding: 3px 9px; border-radius: 8px; font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 40; background: rgba(0, 40, 71, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #FFFFFF; border: 2px solid #FF6B35; border-radius: 20px;
+      width: min(760px, 96vw); max-height: 90vh; overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-head {
+      background: #004E89; color: #FFFFFF; padding: 14px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { padding: 18px 20px; overflow-y: auto; font-size: 13px; line-height: 1.55; }
+    .modal-foot {
+      padding: 12px 20px; background: #F8FAFC; border-top: 1px solid #E2E8F0;
+      display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: #06D6A0; color: #053328; border: none; border-radius: 12px;
+      padding: 10px 18px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .btn-navy {
+      background: #004E89; color: #FFFFFF; border: none; border-radius: 12px;
+      padding: 10px 18px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .btn-outline {
+      background: #FFFFFF; color: #334155; border: 2px solid #CBD5E1; border-radius: 12px;
+      padding: 9px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .info-box { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 11px 13px; margin-bottom: 10px; }
+    table.recon { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    table.recon th { background: #004E89; color: #FFFFFF; padding: 8px; text-align: right; }
+    table.recon th:first-child { text-align: left; }
+    table.recon td { padding: 7px 8px; border-bottom: 1px solid #E2E8F0; text-align: right; font-variant-numeric: tabular-nums; }
+    table.recon td:first-child { text-align: left; }
+    .opinion-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+    .opinion-btn {
+      border: 2px solid #004E89; border-radius: 12px; background: #FFFFFF;
+      padding: 12px; text-align: left; cursor: pointer; font-size: 12px; font-weight: 700;
+    }
+    .opinion-btn:hover { background: #E0F7FA; }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="labelLayer"></div>
+
+  <div id="loadingScreen">
+    <div class="load-card">
+      <h2 style="font-family:'Montserrat',sans-serif;font-size:17px;color:#004E89;">Menyiapkan Ruang Audit...</h2>
+      <p style="font-size:12px;color:#64748B;margin-top:4px;">PT Nusantara Jaya Distribusi (3D Isometric)</p>
+      <div class="load-bar-bg"><div class="load-bar-fill" id="loadFill"></div></div>
+    </div>
+  </div>
+
+  <div id="ui-overlay">
+    <div class="hud-top">
+      <div class="panel-left">
+        <div class="panel-header">
+          <div>
+            <div class="panel-sub" id="phaseLabel">Fase 1: 7 Asersi Arens</div>
+            <h2>AUDIT QUEST · NJD (<span id="progressText">0/10</span>)</h2>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+        <div class="checklist" id="checklistContainer"></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-box">
+          <div><div class="stat-label">Skor</div><div class="stat-val" id="scoreVal">0</div></div>
+          <div><div class="stat-label">Waktu</div><div class="stat-val" id="timerVal">00:00</div></div>
+        </div>
+        <button class="btn-hud" id="btnSpiInfo">Profil & SPI</button>
+        <button class="btn-hud" id="btnMute">Suara: ON</button>
+        <button class="btn-hud warn" id="btnReset">Reset</button>
+      </div>
+    </div>
+
+    <div class="dock-bottom">
+      <div class="dock-row">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:11px;font-weight:700;color:#004E89;">Kamera Zona:</span>
+          <button class="zone-btn active" data-zone="overview">Semua</button>
+          <button class="zone-btn" data-zone="office">Kantor</button>
+          <button class="zone-btn" data-zone="warehouse">Gudang</button>
+          <button class="zone-btn" data-zone="dock">Loading Dock</button>
+          <button class="zone-btn" data-zone="production">Produksi</button>
+          <button class="zone-btn" data-zone="customers">Pelanggan</button>
+        </div>
+        <button class="btn-primary" id="btnOpenRecon" style="display:none;padding:7px 14px;font-size:12px;">Buka Rekonsiliasi & Opini</button>
+      </div>
+      <div class="aje-bar" id="ajeBar">
+        <strong style="color:#004E89;">Buku Kerja Auditor:</strong>
+        <span style="color:#64748B;">Belum ada AJE tercatat. Selesaikan 7 asersi lalu selidiki 3 anomali.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="dialogModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:11px;color:#FFD166;font-weight:700;" id="modalTag">PEMERIKSAAN</div>
+          <h3 style="font-family:'Montserrat',sans-serif;font-size:16px;" id="modalTitle">Judul</h3>
+        </div>
+        <button class="btn-outline" id="modalCloseBtn" style="padding:4px 10px;font-size:12px;">Tutup</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // =========================================================================
+    // DATA AUDIT PT NUSANTARA JAYA DISTRIBUSI (8 BAGIAN LAPORAN AUDIT)
+    // =========================================================================
+    const ASERSI_LIST = [
+      { id: 'occurrence', label: '1. OCCURRENCE', target: [-12.5, 1, -7.2], doc: 'Faktur INV-2023-8890 (Meja Accounting)',
+        toc: 'Periksa sampel faktur untuk memverifikasi kelengkapan lampiran BOL & Customer Order.',
+        stot: 'Vouching dari Jurnal Penjualan mundur ke Faktur Penjualan, Surat Jalan (BOL), dan Pesanan Pelanggan.' },
+      { id: 'completeness', label: '2. COMPLETENESS', target: [6.8, 1, -7.2], doc: 'Surat Jalan BOL-2023-0412 (Gudang)',
+        toc: 'Periksa urutan nomor cetak BOL dan teliti berkas exception report unbilled goods.',
+        stot: 'Tracing dari sampel dokumen Surat Jalan (BOL) di gudang maju ke Faktur Penjualan.' },
+      { id: 'accuracy', label: '3. ACCURACY', target: [-11.8, 1.8, -14.8], doc: 'Papan Master Price List',
+        toc: 'Uji ITAC dengan mencoba menginput harga di luar daftar harga master resmi.',
+        stot: 'Bandingkan harga faktur dengan Master Price List resmi dan hitung ulang kalkulasi faktur.' },
+      { id: 'posting', label: '4. POSTING & SUMMARIZATION', target: [-13.4, 1, -8.3], doc: 'Buku Besar AR Subledger',
+        toc: 'Periksa rekonsiliasi bulanan antara AR Subledger dengan akun pengendali Buku Besar.',
+        stot: 'Footing jurnal penjualan dan telusuri totalnya ke akun pengendali Piutang Usaha.' },
+      { id: 'classification', label: '5. CLASSIFICATION', target: [-9.0, 1, -7.2], doc: 'Chart of Accounts (COA)',
+        toc: 'Periksa reviu internal atas pengkodean akun transaksi penjualan.',
+        stot: 'Verifikasi pembebanan akun 4100 (Penjualan) dan 1120 (Piutang Usaha) terhadap COA.' },
+      { id: 'cutoff', label: '6. CUTOFF / TIMING', target: [-7.0, 1.8, -14.8], doc: 'Kalender 31 Des 2023',
+        toc: 'Bandingkan tanggal Surat Jalan dengan tanggal pencatatan faktur pada NusantaraERP.',
+        stot: 'Uji pisah batas (cutoff) transaksi 5 hari sebelum dan 5 hari sesudah 31 Des 2023.' },
+      { id: 'presentation', label: '7. PRESENTATION', target: [-10.4, 1, -8.3], doc: 'Dokumen CALK',
+        toc: 'Periksa notulen rapat dan otorisasi laporan keuangan oleh Direksi.',
+        stot: 'Periksa pengungkapan CALK terkait konsentrasi kredit dan kesesuaian SAK/PSAK.' },
+    ];
+
+    const ANOMALY_LIST = [
+      { id: 'A', client: 'PT MEDIKA FARMA UTAMA', ajeId: 'AJE-1', amount: 1200000000, salesDelta: -1200000000, arDelta: -1200000000,
+        target: [10, 1.2, 3], debit: '4100 - Pendapatan Penjualan', credit: '1120 - Piutang Usaha',
+        msg: 'BOL tidak ditemukan! Konfirmasi positif 10 Jan 2024 menyatakan penjualan INV-2023-8890 Rp1.200.000.000 FIKTIF.' },
+      { id: 'B', client: 'RS CITRA MEDIKA', ajeId: 'AJE-2', amount: 900000000, salesDelta: 900000000, arDelta: 900000000,
+        target: [11.6, 1.1, -7.2], debit: '1120 - Piutang Usaha', credit: '4100 - Pendapatan Penjualan',
+        msg: 'Barang 3 Unit Ventilator ICU sudah diterima 24 Des 2023 (BOL-2023-0412), namun status ERP masih Unbilled Rp900.000.000.' },
+      { id: 'C', client: 'KLINIK UTAMA SEHAT', ajeId: 'AJE-3', amount: 150000000, salesDelta: 150000000, arDelta: 150000000,
+        target: [-8.1, 1.0, -10.8], debit: '1120 - Piutang Usaha', credit: '4100 - Pendapatan Penjualan',
+        msg: 'Credit limit Rp300jt dilewati menjadi Rp1,1M via Manual Override + diskon 15% tidak sah Rp150.000.000.' },
+    ];
+
+    const ZONES = {
+      overview: { t: [0, 0.5, 0], z: 0.92 },
+      office: { t: [-10.5, 1.0, -9.5], z: 1.55 },
+      warehouse: { t: [9.5, 1.2, -9.5], z: 1.55 },
+      dock: { t: [10.0, 1.0, 2.5], z: 1.6 },
+      production: { t: [-6.5, 0.8, 8.0], z: 1.65 },
+      customers: { t: [10.5, 1.0, 12.5], z: 1.55 },
+    };
+
+    // State Permainan Utama
+    const state = {
+      phase: 'phase1',
+      asersi: [],
+      anomalies: {},
+      ajes: [],
+      score: 0,
+      seconds: 0,
+      muted: false,
+      opinionChosen: null,
+    };
+
+    // Audio Synthesizer WebAudio API
+    let audioCtx = null;
+    function playTone(freq, dur = 0.12, type = 'triangle', vol = 0.1) {
+      if (state.muted) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    }
+
+    // =========================================================================
+    // THREE.JS SCENE, LIGHTS & INTERACTION
+    // =========================================================================
+    let scene, camera, renderer, labelRenderer, controls, raycaster;
+    const clock = new THREE.Clock();
+    const pointer = new THREE.Vector2();
+    const interactables = [];
+    const workers = [];
+    let truckGroup, truckWheels = [], forkliftGroup, conveyorBoxes = [], conveyorTex;
+    let camGoal = null, zoomGoal = 0.92;
+    let confettiPoints, confettiPos, confettiData = [];
+
+    function initScene() {
+      const canvas = document.getElementById('gameCanvas');
+      const w = window.innerWidth, h = window.innerHeight, aspect = w / h;
+      const frustum = 26;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xCBEFF7);
+      scene.fog = new THREE.Fog(0xE0F7FA, 55, 130);
+
+      camera = new THREE.OrthographicCamera((-frustum * aspect) / 2, (frustum * aspect) / 2, frustum / 2, -frustum / 2, 0.5, 200);
+      camera.position.set(30, 24.5, 30);
+      camera.zoom = 0.92;
+      camera.updateProjectionMatrix();
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+
+      labelRenderer = new CSS2DRenderer();
+      labelRenderer.setSize(w, h);
+      document.getElementById('labelLayer').appendChild(labelRenderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.minZoom = 0.65; controls.maxZoom = 2.6;
+      controls.minPolarAngle = Math.PI / 6; controls.maxPolarAngle = Math.PI / 2.25;
+      controls.target.set(0, 0.5, 0);
+      controls.addEventListener('start', () => { camGoal = null; });
+
+      raycaster = new THREE.Raycaster();
+      raycaster.layers.set(1);
+
+      window.addEventListener('resize', () => {
+        const nw = window.innerWidth, nh = window.innerHeight, na = nw / nh;
+        camera.left = (-frustum * na) / 2; camera.right = (frustum * na) / 2;
+        camera.top = frustum / 2; camera.bottom = -frustum / 2;
+        camera.updateProjectionMatrix();
+        renderer.setSize(nw, nh);
+        labelRenderer.setSize(nw, nh);
+      });
+
+      let downPos = { x: 0, y: 0 };
+      renderer.domElement.addEventListener('pointerdown', (e) => { downPos = { x: e.clientX, y: e.clientY }; });
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(interactables.map((i) => i.hitbox), false);
+        if (hits.length > 0) handleInteractClick(hits[0].object.userData.id);
+      });
+    }
+
+    function initLights() {
+      scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xF5F5DC, 0.9));
+      const dir = new THREE.DirectionalLight(0xFFF6E5, 1.35);
+      dir.position.set(10, 20, 10);
+      dir.castShadow = true;
+      dir.shadow.mapSize.set(2048, 2048);
+      dir.shadow.camera.left = -28; dir.shadow.camera.right = 28;
+      dir.shadow.camera.top = 28; dir.shadow.camera.bottom = -28;
+      dir.shadow.bias = -0.0005;
+      scene.add(dir);
+    }
+
+    function makeGridTex() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#F5F5DC'; ctx.fillRect(0, 0, 512, 512);
+      ctx.strokeStyle = '#D4C9A8'; ctx.lineWidth = 3;
+      for (let i = 0; i <= 512; i += 64) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(20, 20);
+      return tex;
+    }
+
+    function makeSignTex(title, sub, bg, fg, accent) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 256);
+      ctx.fillStyle = accent; ctx.fillRect(0, 0, 512, 28);
+      ctx.strokeStyle = accent; ctx.lineWidth = 8; ctx.strokeRect(10, 10, 492, 236);
+      ctx.fillStyle = fg; ctx.textAlign = 'center';
+      ctx.font = 'bold 42px Montserrat, sans-serif'; ctx.fillText(title, 256, 118, 460);
+      ctx.font = '600 24px Poppins, sans-serif'; ctx.fillText(sub, 256, 178, 460);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function addZoneLabel(text, x, y, z) {
+      const div = document.createElement('div');
+      div.className = 'tooltip-3d zone';
+      div.textContent = text;
+      const lbl = new CSS2DObject(div);
+      lbl.position.set(x, y, z);
+      scene.add(lbl);
+    }
+
+    function makeCharacter(shirtHex, hatHex = null) {
+      const g = new THREE.Group();
+      const sMat = new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.75, flatShading: true });
+      const pMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.85, flatShading: true });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xF1C27D, roughness: 0.7, flatShading: true });
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.42, 4, 8), sMat);
+      body.position.y = 0.82; body.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 8), skinMat);
+      head.position.y = 1.38; head.castShadow = true;
+      const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.55, 8), pMat);
+      legL.position.set(-0.13, 0.28, 0);
+      const legR = legL.clone(); legR.position.x = 0.13;
+      const armGeo = new THREE.CylinderGeometry(0.08, 0.07, 0.46, 8);
+      const leftArm = new THREE.Group(); leftArm.position.set(-0.32, 1.04, 0);
+      const armLM = new THREE.Mesh(armGeo, sMat); armLM.position.y = -0.2; leftArm.add(armLM);
+      const rightArm = new THREE.Group(); rightArm.position.set(0.32, 1.04, 0);
+      const armRM = new THREE.Mesh(armGeo, sMat); armRM.position.y = -0.2; rightArm.add(armRM);
+      g.add(body, head, legL, legR, leftArm, rightArm);
+      if (hatHex) {
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 10), new THREE.MeshStandardMaterial({ color: hatHex, flatShading: true }));
+        cap.position.y = 1.54; g.add(cap);
+      }
+      return { g, leftArm, rightArm };
+    }
+
+    function buildWorld() {
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), new THREE.MeshStandardMaterial({ color: 0xDCECC9, roughness: 0.95 }));
+      ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; ground.receiveShadow = true;
+      scene.add(ground);
+
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), new THREE.MeshStandardMaterial({ map: makeGridTex(), roughness: 0.92 }));
+      floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+      scene.add(floor);
+    }
+
+    function buildOffice() {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(14, 0.24, 11), new THREE.MeshStandardMaterial({ color: 0xEEF6F9, roughness: 0.75, flatShading: true }));
+      slab.position.set(-11, 0.12, -10); slab.receiveShadow = true; scene.add(slab);
+
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.75, flatShading: true });
+      const navyMat = new THREE.MeshStandardMaterial({ color: 0x004E89, roughness: 0.45, metalness: 0.2, flatShading: true });
+      const backW = new THREE.Mesh(new THREE.BoxGeometry(14, 3.6, 0.35), wallMat); backW.position.set(-11, 1.9, -15.3); backW.castShadow = true;
+      const leftW = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.6, 11), wallMat); leftW.position.set(-17.8, 1.9, -10); leftW.castShadow = true;
+      const roofB = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.45, 0.6), navyMat); roofB.position.set(-11, 3.85, -15.3);
+      const roofL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 11.4), navyMat); roofL.position.set(-17.8, 3.85, -10);
+      scene.add(backW, leftW, roofB, roofL);
+
+      const deskMat = new THREE.MeshStandardMaterial({ color: 0xA8DADC, roughness: 0.5, flatShading: true });
+      [[-15, -12], [-7.6, -11.4], [-12.2, -7.8], [-9.2, -7.8]].forEach(([dx, dz]) => {
+        const d = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.78, 1.2), deskMat);
+        d.position.set(dx, 0.63, dz); d.castShadow = true; d.receiveShadow = true; scene.add(d);
+      });
+
+      const creditBoard = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.6, 0.1), new THREE.MeshStandardMaterial({ map: makeSignTex('CREDIT LIMIT', 'OTORISASI KREDIT', '#004E89', '#FFFFFF', '#FFD166') }));
+      creditBoard.position.set(-7.6, 1.85, -12.0); scene.add(creditBoard);
+
+      [[-15, -10.8, 0xFF6B35], [-7.2, -10.2, 0xFFD166], [-12.2, -6.6, 0x004E89]].forEach(([sx, sz, col]) => {
+        const npc = makeCharacter(col); npc.g.position.set(sx, 0.24, sz); npc.g.rotation.y = Math.PI; scene.add(npc.g);
+      });
+      addZoneLabel('Kantor Pusat NJD', -11, 4.7, -15.2);
+    }
+
+    function buildWarehouse() {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(15, 0.24, 11.5), new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.85, flatShading: true }));
+      slab.position.set(9.5, 0.12, -10); slab.receiveShadow = true; scene.add(slab);
+
+      const whMat = new THREE.MeshStandardMaterial({ color: 0x457B9D, roughness: 0.5, metalness: 0.25, flatShading: true });
+      const backW = new THREE.Mesh(new THREE.BoxGeometry(15, 4.0, 0.35), whMat); backW.position.set(9.5, 2.1, -15.5); backW.castShadow = true;
+      const rightW = new THREE.Mesh(new THREE.BoxGeometry(0.35, 4.0, 11.5), whMat); rightW.position.set(16.8, 2.1, -10); rightW.castShadow = true;
+      scene.add(backW, rightW);
+
+      const racks = [
+        [5.5, 'VENTILATOR ICU', '#06D6A0'],
+        [10.0, 'ALAT MEDIS', '#457B9D'],
+        [14.2, 'REAGEN LAB', '#FF6B35'],
+      ];
+      racks.forEach(([rx, title, acc]) => {
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.4, 1.3), new THREE.MeshStandardMaterial({ color: 0x8B5E3C, roughness: 0.85, flatShading: true }));
+        rack.position.set(rx, 1.44, -12.6); rack.castShadow = true; scene.add(rack);
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.65, 0.1), new THREE.MeshStandardMaterial({ map: makeSignTex(title, 'STOK GUDANG', '#FFFFFF', '#004E89', acc) }));
+        sign.position.set(rx, 3.05, -12.0); scene.add(sign);
+      });
+
+      const whDesk = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.78, 1.2), new THREE.MeshStandardMaterial({ color: 0xA8DADC, flatShading: true }));
+      whDesk.position.set(7.2, 0.63, -7.2); scene.add(whDesk);
+
+      // Forklift
+      forkliftGroup = new THREE.Group();
+      forkliftGroup.position.set(13.2, 0.24, -8.5);
+      const flBody = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 1.7), new THREE.MeshStandardMaterial({ color: 0xFFD166, roughness: 0.4, flatShading: true }));
+      flBody.position.y = 0.55; flBody.castShadow = true;
+      const flMast = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.8, 0.15), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.7 }));
+      flMast.position.set(0, 1.1, 0.9);
+      forkliftGroup.add(flBody, flMast);
+      scene.add(forkliftGroup);
+      addZoneLabel('Gudang & Logistik', 9.5, 4.6, -15.4);
+    }
+
+    function buildTruck() {
+      const dock = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.35, 3.2), new THREE.MeshStandardMaterial({ color: 0xCBD5E1, flatShading: true }));
+      dock.position.set(10, 0.175, -2.5); dock.receiveShadow = true; scene.add(dock);
+
+      const pallet = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 0.9), new THREE.MeshStandardMaterial({ color: 0x8B5E3C, flatShading: true }));
+      pallet.position.set(8.0, 0.72, -2.2); pallet.castShadow = true; scene.add(pallet);
+
+      truckGroup = new THREE.Group();
+      truckGroup.position.set(10, 0, 1.5);
+      const redMat = new THREE.MeshStandardMaterial({ color: 0xE63946, roughness: 0.35, metalness: 0.25, flatShading: true });
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.4, 1.4), redMat); cab.position.set(0, 1.2, 1.5); cab.castShadow = true;
+      const cargo = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.9, 3.0), new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.5, flatShading: true }));
+      cargo.position.set(0, 1.5, -0.75); cargo.castShadow = true;
+      const wGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.24, 12); wGeo.rotateZ(Math.PI / 2);
+      const wMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.9 });
+      [[-1, 1.4], [1, 1.4], [-1, -0.5], [1, -0.5], [-1, -1.5], [1, -1.5]].forEach(([wx, wz]) => {
+        const w = new THREE.Mesh(wGeo, wMat); w.position.set(wx, 0.36, wz); w.castShadow = true;
+        truckWheels.push(w); truckGroup.add(w);
+      });
+      truckGroup.add(cab, cargo);
+      registerInteractable('anomaly_A', 'anomaly', 'Truk INV-2023-8890 (Fiktif?)', truckGroup, [2.8, 3.0, 5.2], 2.5);
+      scene.add(truckGroup);
+    }
+
+    function buildProductionWorkers() {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.2, 8.2), new THREE.MeshStandardMaterial({ color: 0xE8EEF2, roughness: 0.8 }));
+      slab.position.set(-6.5, 0.1, 8); slab.receiveShadow = true; scene.add(slab);
+
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = '#64748B'; ctx.fillRect(0, 56, 128, 16);
+      conveyorTex = new THREE.CanvasTexture(c); conveyorTex.wrapS = conveyorTex.wrapT = THREE.RepeatWrapping; conveyorTex.repeat.set(1, 4);
+
+      const conv = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 6.0), new THREE.MeshStandardMaterial({ map: conveyorTex }));
+      conv.position.set(-8.2, 0.6, 8); conv.castShadow = true; scene.add(conv);
+
+      for (let i = 0; i < 4; i++) {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.5, 0.65), new THREE.MeshStandardMaterial({ color: i % 2 ? 0xFFFFFF : 0x8B5E3C, flatShading: true }));
+        b.position.set(-8.2, 1.25, 5.5 + i * 1.5); b.castShadow = true;
+        conveyorBoxes.push(b); scene.add(b);
+      }
+
+      [6.2, 8.2, 10.0].forEach((wz, i) => {
+        const w = makeCharacter(i === 1 ? 0x06D6A0 : 0x457B9D, 0xFFD166);
+        w.g.position.set(-6.9, 0.2, wz); w.g.rotation.y = -Math.PI / 2;
+        workers.push({ ...w, phase: i * 1.4 }); scene.add(w.g);
+      });
+      addZoneLabel('Produksi & Packing', -6.5, 2.7, 5.2);
+    }
+
+    function buildCustomers() {
+      [
+        ['RS Citra Medika', 5.5, 0x457B9D],
+        ['PT Medika Farma Utama', 10.6, 0x6A4C93],
+        ['Klinik Utama Sehat', 15.6, 0x06D6A0],
+      ].forEach(([name, x, col]) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(3.3, 2.4, 3.0), new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, flatShading: true }));
+        b.position.set(x, 1.2, 13.8); b.castShadow = true; b.receiveShadow = true; scene.add(b);
+        const r = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.25, 3.3), new THREE.MeshStandardMaterial({ color: 0x004E89, flatShading: true }));
+        r.position.set(x, 2.52, 13.8); scene.add(r);
+        addZoneLabel(name, x, 3.4, 13.8);
+      });
+    }
+
+    function buildRoadsAndTrees() {
+      const roadMat = new THREE.MeshStandardMaterial({ color: 0x9E9E9E, roughness: 0.88 });
+      const ns = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.06, 22), roadMat); ns.position.set(10, 0.03, 7.5); ns.receiveShadow = true;
+      const ew = new THREE.Mesh(new THREE.BoxGeometry(28, 0.06, 3.2), roadMat); ew.position.set(-1.5, 0.028, 1.5); ew.receiveShadow = true;
+      scene.add(ns, ew);
+
+      const stripeMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+      for (let z = -2; z <= 17; z += 2.2) {
+        const d = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 1.1), stripeMat);
+        d.rotation.x = -Math.PI / 2; d.position.set(10, 0.065, z); scene.add(d);
+      }
+
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7C4D2B, flatShading: true });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x38A169, flatShading: true });
+      [[-19, -15], [-19, -5], [-19, 6], [-19, 15], [19, -15], [19, -4], [19, 7], [19, 16], [-10, 16], [0, 16], [-2, -17], [12, -17]].forEach(([tx, tz]) => {
+        const tree = new THREE.Group(); tree.position.set(tx, 0, tz);
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 1.1, 7), trunkMat); tr.position.y = 0.55; tr.castShadow = true;
+        const lf = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.8, 7), leafMat); lf.position.y = 1.9; lf.castShadow = true;
+        tree.add(tr, lf); scene.add(tree);
+      });
+    }
+
+    function registerInteractable(id, kind, labelText, group, boxSize, ringR) {
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: kind === 'assertion' ? 0xFF6B35 : 0xEF476F,
+        side: THREE.DoubleSide, transparent: true,
+        opacity: kind === 'assertion' ? 0.85 : 0.0,
+        polygonOffset: true, polygonOffsetFactor: -2,
+      });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(ringR * 0.78, ringR, 28), ringMat);
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05;
+      group.add(ring);
+
+      const hitbox = new THREE.Mesh(
+        new THREE.BoxGeometry(boxSize[0], boxSize[1], boxSize[2]),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hitbox.position.y = boxSize[1] * 0.45;
+      hitbox.layers.set(1); hitbox.userData.id = id;
+      group.add(hitbox);
+
+      const div = document.createElement('div');
+      div.className = 'tooltip-3d ' + (kind === 'anomaly' ? 'anomaly' : '');
+      div.textContent = labelText;
+      const lbl = new CSS2DObject(div);
+      lbl.position.set(0, boxSize[1] + 0.5, 0);
+      lbl.visible = false;
+      group.add(lbl);
+
+      interactables.push({ id, kind, group, hitbox, ring, lbl, div, bounce: 1 });
+    }
+
+    function buildInteractables() {
+      const makeProp = (id, kind, title, sub, hex, pos) => {
+        const g = new THREE.Group();
+        g.position.set(pos[0], pos[1], pos[2]);
+        const board = new THREE.Mesh(
+          new THREE.BoxGeometry(0.9, 1.05, 0.12),
+          new THREE.MeshStandardMaterial({ map: makeSignTex(title, sub, '#FFFFFF', '#004E89', hex), roughness: 0.45 })
+        );
+        board.position.y = 0.6; board.castShadow = true;
+        g.add(board);
+        registerInteractable(id, kind, `${title} (${sub})`, g, [1.25, 1.35, 1.15], 0.85);
+        scene.add(g);
+      };
+
+      makeProp('occurrence', 'assertion', 'OCCURRENCE', 'INV-2023-8890', '#FF6B35', [-12.5, 0.9, -7.2]);
+      makeProp('completeness', 'assertion', 'COMPLETENESS', 'BOL-2023-0412', '#06D6A0', [6.8, 0.9, -7.2]);
+      makeProp('accuracy', 'assertion', 'ACCURACY', 'Master Price List', '#004E89', [-11.8, 1.6, -14.8]);
+      makeProp('posting', 'assertion', 'POSTING', 'AR Subledger', '#457B9D', [-13.4, 0.9, -8.3]);
+      makeProp('classification', 'assertion', 'CLASSIFICATION', 'Chart of Accounts', '#457B9D', [-9.0, 0.9, -7.2]);
+      makeProp('cutoff', 'assertion', 'CUTOFF', '31 Des 2023', '#EF476F', [-7.0, 1.6, -14.8]);
+      makeProp('presentation', 'assertion', 'PRESENTATION', 'Laporan & CALK', '#004E89', [-10.4, 0.9, -8.3]);
+
+      makeProp('anomaly_B', 'anomaly', 'ANOMALI B', 'Unbilled BOL Rp900jt', '#EF476F', [11.6, 0.24, -7.2]);
+      makeProp('anomaly_C', 'anomaly', 'ANOMALI C', 'Credit Override Rp150jt', '#EF476F', [-8.1, 0.9, -10.8]);
+
+      // Confetti Points
+      confettiPos = new Float32Array(90 * 3);
+      for (let i = 0; i < 90; i++) {
+        confettiPos[i * 3 + 1] = -999;
+        confettiData.push({ x: 0, y: -999, z: 0, vx: 0, vy: 0, vz: 0, life: 0 });
+      }
+      const cGeo = new THREE.BufferGeometry();
+      cGeo.setAttribute('position', new THREE.BufferAttribute(confettiPos, 3));
+      confettiPoints = new THREE.Points(cGeo, new THREE.PointsMaterial({ color: 0xFF6B35, size: 0.35 }));
+      confettiPoints.frustumCulled = false;
+      scene.add(confettiPoints);
+    }
+
+    function spawnConfetti(pos) {
+      confettiData.forEach((p) => {
+        p.x = pos[0]; p.y = pos[1] + 1; p.z = pos[2];
+        const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 4;
+        p.vx = Math.cos(a) * s; p.vy = 4 + Math.random() * 4; p.vz = Math.sin(a) * s;
+        p.life = 1.4;
+      });
+    }
+
+    // =========================================================================
+    // GAMEPLAY LOGIC & UI
+    // =========================================================================
+    function handleInteractClick(id) {
+      playTone(620, 0.07);
+      const entry = interactables.find((i) => i.id === id);
+      if (entry) entry.bounce = 1.3;
+
+      if (id.startsWith('anomaly_')) {
+        if (state.phase === 'phase1') {
+          showDialog('Tahap Pengujian Belum Selesai', 'PERINGATAN', '<p>Selesaikan pengujian <strong>7 Asersi Arens</strong> terlebih dahulu sebelum menginvestigasi anomali material!</p>', '<button class="btn-navy" onclick="closeModal()">Mengerti</button>');
+          return;
+        }
+        const anomKey = id.replace('anomaly_', '');
+        const anom = ANOMALY_LIST.find((a) => a.id === anomKey);
+        if (!anom) return;
+        camGoal = new THREE.Vector3(...anom.target); zoomGoal = 1.55;
+        showDialog(
+          `Temuan ${anom.id}: ${anom.client}`,
+          'ANOMALI MATERIAL',
+          `<div class="info-box"><strong>Bukti Audit:</strong><br>${anom.msg}</div>
+           <div class="info-box"><strong>Usulan ${anom.ajeId}:</strong><br>(D) ${anom.debit}: Rp${anom.amount.toLocaleString('id-ID')}<br>(K) ${anom.credit}: Rp${anom.amount.toLocaleString('id-ID')}</div>`,
+          `<button class="btn-outline" id="btnIgnAnom">Abaikan</button>
+           <button class="btn-navy" id="btnAppAnom">Ajukan ${anom.ajeId}</button>`
+        );
+        document.getElementById('btnAppAnom').onclick = () => { applyAJE(anom, true); closeModal(); };
+        document.getElementById('btnIgnAnom').onclick = () => { applyAJE(anom, false); closeModal(); };
+        return;
+      }
+
+      const as = ASERSI_LIST.find((a) => a.id === id);
+      if (!as) return;
+      camGoal = new THREE.Vector3(...as.target); zoomGoal = 1.6;
+      showDialog(
+        `${as.label} — ${as.doc}`,
+        'PENGUJIAN ASERSI ARENS',
+        `<div class="info-box"><strong>Uji Pengendalian (TOC):</strong><br>${as.toc}</div>
+         <div class="info-box"><strong>Uji Substantif (STOT):</strong><br>${as.stot}</div>`,
+        `<button class="btn-primary" id="btnVerifyAs">Verifikasi Asersi (+10 Skor)</button>`
+      );
+      document.getElementById('btnVerifyAs').onclick = () => {
+        if (!state.asersi.includes(as.id)) {
+          state.asersi.push(as.id);
+          state.score += 10;
+          playTone(784, 0.16, 'sine');
+          if (state.asersi.length === 7) {
+            state.phase = 'phase2';
+            spawnConfetti([0, 1, 0]);
+          }
+          updateUI();
+        }
+        closeModal();
+      };
+    }
+
+    function applyAJE(anom, approved) {
+      const prev = state.anomalies[anom.id];
+      state.anomalies[anom.id] = approved ? 'applied' : 'ignored';
+      state.ajes = state.ajes.filter((a) => a.id !== anom.ajeId);
+      if (approved) {
+        state.ajes.push({ id: anom.ajeId, client: anom.client, salesDelta: anom.salesDelta, arDelta: anom.arDelta, amount: anom.amount });
+        if (prev !== 'applied') state.score += prev === 'ignored' ? 10 : 5;
+        playTone(880, 0.2, 'sine');
+        spawnConfetti(anom.target);
+      } else {
+        if (prev !== 'ignored') state.score = Math.max(0, state.score - (prev === 'applied' ? 10 : 5));
+        playTone(200, 0.2, 'sawtooth');
+      }
+
+      if (Object.keys(state.anomalies).length === 3) {
+        state.phase = 'phase3';
+        document.getElementById('btnOpenRecon').style.display = 'inline-block';
+        setTimeout(openReconciliationModal, 350);
+      }
+      updateUI();
+    }
+
+    function openReconciliationModal() {
+      const salesAdj = state.ajes.reduce((s, a) => s + a.salesDelta, 0);
+      const arAdj = state.ajes.reduce((s, a) => s + a.arDelta, 0);
+      const taxAdj = Math.round(-salesAdj * 0.22);
+      const netIncAdj = salesAdj + taxAdj;
+      const allowAdj = Math.round(-arAdj * 0.05);
+      const netArAdj = arAdj + allowAdj;
+
+      const fmt = (n) => (n < 0 ? `(Rp${Math.abs(n).toLocaleString('id-ID')})` : `Rp${n.toLocaleString('id-ID')}`);
+      const rows = [
+        ['Penjualan Kotor', 245800000000, salesAdj],
+        ['Penjualan Bersih', 242600000000, salesAdj],
+        ['HPP', -172060000000, 0],
+        ['Laba Kotor', 70540000000, salesAdj],
+        ['Beban Operasional', -32170000000, 0],
+        ['EBT', 36520000000, salesAdj],
+        ['Pajak 22%', -8034400000, taxAdj],
+        ['Laba Bersih', 28485600000, netIncAdj],
+        ['Piutang Bruto', 42350000000, arAdj],
+        ['Penyisihan Ragu-Ragu', -2117500000, allowAdj],
+        ['Piutang Bersih', 40232500000, netArAdj],
+      ];
+
+      const tableHtml = `<table class="recon"><thead><tr><th>Akun</th><th>Sebelum Audit</th><th>Penyesuaian AJE</th><th>Setelah Audit</th></tr></thead><tbody>
+        ${rows.map(([lbl, bef, adj]) => `<tr><td><strong>${lbl}</strong></td><td>${fmt(bef)}</td><td>${adj === 0 ? '-' : fmt(adj)}</td><td><strong>${fmt(bef + adj)}</strong></td></tr>`).join('')}
+      </tbody></table>
+      <div class="info-box" style="margin-top:12px;">
+        <strong>Rekomendasi SPI:</strong> (1) Hard Control Credit Limit ERP, (2) Automated 3-Way Match, (3) Weekly Unbilled Shipment Exception Report.
+      </div>
+      <div class="opinion-grid">
+        <button class="opinion-btn" onclick="window.__pickOp('WTP')">WAJAR TANPA PENGECUALIAN DENGAN PENYESUAIAN</button>
+        <button class="opinion-btn" onclick="window.__pickOp('WDP')">WAJAR DENGAN PENGECUALIAN</button>
+        <button class="opinion-btn" onclick="window.__pickOp('TW')">TIDAK WAJAR (ADVERSE)</button>
+      </div>`;
+
+      showDialog('Rekonsiliasi Laporan Keuangan & Opini Audit', 'FASE 3 · REKONSILIASI & OPINI', tableHtml, '');
+    }
+
+    window.__pickOp = function (op) {
+      const has1 = state.ajes.some((a) => a.id === 'AJE-1');
+      const has2 = state.ajes.some((a) => a.id === 'AJE-2');
+      const has3 = state.ajes.some((a) => a.id === 'AJE-3');
+      const expected = has1 && has2 && has3 ? 'WTP' : !has1 ? 'TW' : 'WDP';
+      const ok = op === expected;
+      const finalScore = calculateScore(ok);
+      const stars = '★'.repeat(finalScore >= 90 ? 5 : finalScore >= 75 ? 4 : finalScore >= 55 ? 3 : 2);
+      playTone(1046, 0.3, 'triangle');
+      showDialog(
+        ok ? 'Opini Audit Tepat!' : 'Evaluasi Opini Audit',
+        'HASIL AKHIR AUDIT QUEST',
+        `<div class="info-box" style="text-align:center;">
+          <div style="font-size:28px;color:#F59E0B;">${stars}</div>
+          <div style="font-size:26px;font-weight:800;color:#004E89;">Skor Akhir: ${finalScore} / 100</div>
+          <p style="margin-top:8px;">Opini seharusnya: <strong>${expected === 'WTP' ? 'WAJAR TANPA PENGECUALIAN DENGAN PENYESUAIAN' : expected === 'TW' ? 'TIDAK WAJAR' : 'WAJAR DENGAN PENGECUALIAN'}</strong></p>
+        </div>`,
+        `<button class="btn-primary" onclick="window.__resetAll()">Main Ulang</button>`
+      );
+    };
+
+    window.__resetAll = () => { closeModal(); resetGame(); };
+
+    function calculateScore(opinionCorrect) {
+      return Math.min(100, state.score + (opinionCorrect ? 25 : 0));
+    }
+
+    function showDialog(title, tag, bodyHtml, footHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalTag').textContent = tag;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalFoot').innerHTML = footHtml;
+      document.getElementById('dialogModal').classList.add('open');
+    }
+
+    window.closeModal = () => document.getElementById('dialogModal').classList.remove('open');
+    document.getElementById('modalCloseBtn').onclick = window.closeModal;
+
+    function updateUI() {
+      const doneCount = state.asersi.length + Object.keys(state.anomalies).length;
+      document.getElementById('progressText').textContent = `${doneCount}/10`;
+      document.getElementById('progressBar').style.width = `${(doneCount / 10) * 100}%`;
+      document.getElementById('scoreVal').textContent = state.score;
+      document.getElementById('phaseLabel').textContent =
+        state.phase === 'phase1' ? 'Fase 1: 7 Asersi Arens' :
+        state.phase === 'phase2' ? 'Fase 2: 3 Anomali Material' : 'Fase 3: Rekonsiliasi & Opini';
+
+      const listEl = document.getElementById('checklistContainer');
+      listEl.innerHTML = '';
+      if (state.phase === 'phase1') {
+        ASERSI_LIST.forEach((a) => {
+          const btn = document.createElement('button');
+          const done = state.asersi.includes(a.id);
+          btn.className = 'check-item ' + (done ? 'done' : '');
+          btn.innerHTML = `<span class="badge-dot"></span><span>${a.label}</span>`;
+          btn.onclick = () => { camGoal = new THREE.Vector3(...a.target); zoomGoal = 1.6; };
+          listEl.appendChild(btn);
+        });
+      } else {
+        ANOMALY_LIST.forEach((an) => {
+          const btn = document.createElement('button');
+          const st = state.anomalies[an.id];
+          btn.className = 'check-item ' + (st === 'applied' ? 'done' : 'anom');
+          btn.innerHTML = `<span class="badge-dot"></span><span>${an.id}. ${an.client}</span>`;
+          btn.onclick = () => { camGoal = new THREE.Vector3(...an.target); zoomGoal = 1.55; };
+          listEl.appendChild(btn);
+        });
+      }
+
+      const ajeBar = document.getElementById('ajeBar');
+      if (state.ajes.length === 0) {
+        ajeBar.innerHTML = '<strong style="color:#004E89;">Buku Kerja Auditor:</strong> <span style="color:#64748B;">Belum ada AJE tercatat.</span>';
+      } else {
+        ajeBar.innerHTML = '<strong style="color:#004E89;">Buku Kerja Auditor:</strong> ' +
+          state.ajes.map((a) => `<span class="aje-pill">${a.id}: Rp${a.amount.toLocaleString('id-ID')}</span>`).join('');
+      }
+
+      interactables.forEach((item) => {
+        if (item.kind === 'assertion') {
+          const done = state.asersi.includes(item.id);
+          item.ring.material.color.setHex(done ? 0x06D6A0 : 0xFF6B35);
+          item.lbl.visible = done;
+          item.div.className = 'tooltip-3d ' + (done ? 'verified' : '');
+        } else {
+          const key = item.id.replace('anomaly_', '');
+          const unlocked = state.phase !== 'phase1';
+          item.ring.material.opacity = unlocked ? 0.9 : 0;
+          item.lbl.visible = unlocked;
+          if (state.anomalies[key] === 'applied') {
+            item.ring.material.color.setHex(0x06D6A0);
+            item.div.className = 'tooltip-3d verified';
+          }
+        }
+      });
+    }
+
+    function resetGame() {
+      state.phase = 'phase1'; state.asersi = []; state.anomalies = {}; state.ajes = [];
+      state.score = 0; state.seconds = 0; state.opinionChosen = null;
+      document.getElementById('btnOpenRecon').style.display = 'none';
+      camGoal = new THREE.Vector3(0, 0.5, 0); zoomGoal = 0.92;
+      updateUI();
+    }
+
+    document.getElementById('btnReset').onclick = resetGame;
+    document.getElementById('btnMute').onclick = (e) => {
+      state.muted = !state.muted;
+      e.target.textContent = state.muted ? 'Suara: OFF' : 'Suara: ON';
+    };
+    document.getElementById('btnOpenRecon').onclick = openReconciliationModal;
+    document.getElementById('btnSpiInfo').onclick = () => {
+      showDialog(
+        'Profil Entitas & 3 Kelemahan SPI',
+        'PT NUSANTARA JAYA DISTRIBUSI',
+        `<div class="info-box"><strong>Profil:</strong> Berdiri 2012, Distributor Nasional Alat Kesehatan & Reagen Lab (NusantaraERP).</div>
+         <div class="info-box"><strong>Kelemahan 1:</strong> Manual Credit Limit Override tanpa persetujuan Manajer Kredit.</div>
+         <div class="info-box"><strong>Kelemahan 2:</strong> Tidak ada Automated 3-Way Match (CO-BOL-SO).</div>
+         <div class="info-box"><strong>Kelemahan 3:</strong> Ketiadaan Weekly Unbilled Shipment Exception Report.</div>`,
+        '<button class="btn-navy" onclick="closeModal()">Tutup</button>'
+      );
+    };
+
+    document.querySelectorAll('.zone-btn').forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll('.zone-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const z = ZONES[btn.dataset.zone];
+        camGoal = new THREE.Vector3(...z.t); zoomGoal = z.z;
+      };
+    });
+
+    setInterval(() => {
+      state.seconds++;
+      const m = String(Math.floor(state.seconds / 60)).padStart(2, '0');
+      const s = String(state.seconds % 60).padStart(2, '0');
+      document.getElementById('timerVal').textContent = `${m}:${s}`;
+    }, 1000);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+
+      // Animasi Truk
+      const p = (t * 0.11) % 1;
+      truckGroup.position.z = THREE.MathUtils.lerp(-1.2, 17.5, p);
+      truckGroup.position.y = Math.sin(t * 11) * 0.03;
+      truckWheels.forEach((w) => { w.rotation.x += dt * 4.5; });
+
+      // Animasi Forklift & Konveyor & Karyawan
+      forkliftGroup.position.z = -8.5 + Math.sin(t * 0.85) * 2.2;
+      conveyorTex.offset.y -= dt * 0.7;
+      conveyorBoxes.forEach((b, i) => { b.position.z = ((t * 1.15 + i * 1.55) % 6.0) + 5.0; });
+      workers.forEach((w) => {
+        const s = Math.sin(t * 2.8 + w.phase);
+        w.leftArm.rotation.x = -0.5 + s * 0.45;
+        w.rightArm.rotation.x = -0.5 + s * 0.45;
+      });
+
+      interactables.forEach((item) => {
+        item.bounce = THREE.MathUtils.lerp(item.bounce, 1, 0.12);
+        if (item.id !== 'anomaly_A') item.group.scale.setScalar(item.bounce);
+        const pulse = 1 + Math.sin(t * 3.5) * 0.06;
+        item.ring.scale.set(pulse, pulse, 1);
+      });
+
+      let anyConf = false;
+      confettiData.forEach((c, idx) => {
+        if (c.life > 0) {
+          anyConf = true; c.life -= dt; c.vy -= 9.8 * dt;
+          c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt;
+          confettiPos[idx * 3] = c.x; confettiPos[idx * 3 + 1] = c.y; confettiPos[idx * 3 + 2] = c.z;
+        } else {
+          confettiPos[idx * 3 + 1] = -999;
+        }
+      });
+      if (anyConf) confettiPoints.geometry.attributes.position.needsUpdate = true;
+
+      if (camGoal) {
+        controls.target.lerp(camGoal, 0.1);
+        camera.zoom = THREE.MathUtils.lerp(camera.zoom, zoomGoal, 0.1);
+        camera.updateProjectionMatrix();
+        if (controls.target.distanceTo(camGoal) < 0.05) camGoal = null;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
+    }
+
+    // Boot
+    initScene();
+    initLights();
+    buildWorld();
+    buildOffice();
+    buildWarehouse();
+    buildTruck();
+    buildProductionWorkers();
+    buildCustomers();
+    buildRoadsAndTrees();
+    buildInteractables();
+    updateUI();
+
+    document.getElementById('loadFill').style.width = '100%';
+    setTimeout(() => {
+      const ls = document.getElementById('loadingScreen');
+      ls.style.opacity = '0';
+      setTimeout(() => ls.remove(), 350);
+    }, 300);
+    animate();
+  </script>
+</body>
+</html>

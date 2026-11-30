@@ -1,0 +1,6 @@
+{
+  "name": "AUDIT QUEST: PT Nusantara Jaya Distribusi",
+  "description": "Game 3D Isometric Audit Siklus Penjualan — Jadilah Auditor Internal, uji 7 asersi Arens, temukan 3 anomali material, dan tetapkan opini audit yang tepat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

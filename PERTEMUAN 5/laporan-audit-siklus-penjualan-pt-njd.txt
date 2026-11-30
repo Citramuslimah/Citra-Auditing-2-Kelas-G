@@ -1,0 +1,255 @@
+================================================================================
+KANTOR AKUNTAN PUBLIK & KONSULTAN AUDIT
+KERTAS KERJA & LAPORAN AUDIT INDEPENDEN
+================================================================================
+Kepada Yth.
+Komite Audit & Direksi PT Nusantara Jaya Distribusi
+Hal: Laporan Hasil Pemeriksaan Audit atas Siklus Penjualan dan Penagihan (CHIPS)
+Periode: Tahun Buku yang Berakhir pada 31 Desember 2023
+Kerangka Standar: Standar Audit (SA) Institut Akuntan Publik Indonesia (IAPI)
+                  & Auditing and Assurance Services (Arens et al., Bab 14)
+================================================================================
+
+DAFTAR ISI LAPORAN:
+1. INFORMASI UMUM & PROFIL ENTITAS
+2. RINGKASAN SALDO KEUANGAN SEBELUM AUDIT (UNAUDITED)
+3. EVALUASI SISTEM PENGENDALIAN INTERNAL (SPI)
+4. MATRIKS PENGUJIAN TRANSAKSI (TOC & STOT - 7 ASENSI ARENS)
+5. BEDAH TEMUAN AUDIT MATERIAL (3 ANOMALI TERENCANA)
+6. REKAPITULASI AYAT JURNAL PENYESUAIAN (AJE)
+7. REKONSILIASI DAMPAK TERHADAP LAPORAN KEUANGAN
+8. REKOMENDASI PENGENDALIAN INTERNAL & KESIMPULAN OPINI
+
+--------------------------------------------------------------------------------
+1. INFORMASI UMUM & PROFIL ENTITAS
+--------------------------------------------------------------------------------
+Nama Entitas           : PT Nusantara Jaya Distribusi (NJD)
+Tahun Pendirian        : 2012
+Bidang Usaha           : Distributor Nasional Alat Kesehatan, Perlengkapan
+                         Laboratorium, dan Bahan Habis Pakai Medis
+Cakupan Layanan        : Rumah Sakit Pemerintah/Swasta, Klinik Medis, dan
+                         Laboratorium Kesehatan di seluruh Indonesia
+Sistem Informasi Bisnis: NusantaraERP (Sistem ERP Terintegrasi Berbasis Cloud)
+Ruang Lingkup Audit    : Pengujian Pengendalian (TOC) dan Pengujian Substantif
+                         atas Transaksi (STOT) pada Siklus Penjualan & Penagihan
+
+Delapan Fungsi Bisnis Siklus Penjualan dan Dokumen Terkait:
+1. Pemrosesan Pesanan Pelanggan : Customer Order & Sales Order (SO)
+2. Otorisasi Kredit Pelanggan   : Credit Limit Approval Form & Master File Limit
+3. Pengiriman Fisik Barang      : Surat Jalan / Bill of Lading (BOL)
+4. Penagihan & Pencatatan       : Faktur Penjualan (Sales Invoice), Jurnal Penjualan,
+                                  serta Buku Pembantu Piutang (AR Subledger)
+5. Penerimaan Kas & Setoran     : Remittance Advice, Prelisting Kas, Slip Setoran
+6. Pemrosesan Retur Penjualan   : Nota Kredit (Credit Memo) & Bukti Penerimaan Barang
+7. Penghapusan Piutang Macet    : Formulir Otorisasi Penghapusan Piutang
+8. Pembentukan Cadangan Kerugian: Jurnal Estimasi Kerugian Penurunan Nilai Piutang
+
+--------------------------------------------------------------------------------
+2. RINGKASAN SALDO KEUANGAN SEBELUM AUDIT (UNAUDITED PER 31 DESEMBER 2023)
+--------------------------------------------------------------------------------
+- Pendapatan Penjualan Kotor           : Rp245.800.000.000
+- Retur & Pengurangan Penjualan        : (Rp3.200.000.000)
+- Pendapatan Penjualan Bersih          : Rp242.600.000.000
+- Beban Pokok Pendapatan (HPP)         : (Rp172.060.000.000)
+- Laba Kotor (Gross Profit)            : Rp70.540.000.000
+- Total Beban Operasional              : (Rp32.170.000.000)
+  (Termasuk Beban Kerugian Piutang Rp1.270.000.000)
+- Laba Bersih Sebelum Pajak (EBT)      : Rp36.520.000.000
+- Beban Pajak Penghasilan (22%)        : (Rp8.034.400.000)
+- Laba Bersih Tahun Berjalan           : Rp28.485.600.000
+
+- Saldo Kas dan Setara Kas             : Rp15.420.000.000
+- Piutang Usaha Bruto (Buku Besar)     : Rp42.350.000.000
+- Penyisihan Piutang Ragu-Ragu         : (Rp2.117.500.000)
+- Piutang Usaha Bersih                 : Rp40.232.500.000
+
+--------------------------------------------------------------------------------
+3. EVALUASI SISTEM PENGENDALIAN INTERNAL (SPI)
+--------------------------------------------------------------------------------
+Berdasarkan walkthrough, pengujian pengendalian aplikasi TI (ITAC), serta telaah
+pemisahan tugas pada NusantaraERP, ditemukan 3 (tiga) kelemahan kritis:
+
+[Kelemahan 1] MANUAL CREDIT LIMIT OVERRIDE
+Sistem NusantaraERP memungkinkan staf penjualan mengabaikan (override) batas kredit
+pelanggan yang melampaui pagu secara manual tanpa memerlukan persetujuan bertingkat
+(multi-level authorization) secara elektronik dari Manajer Kredit.
+Konsekuensi: Terjadinya peningkatan eksposur risiko kredit macet tanpa mitigasi.
+
+[Kelemahan 2] KETIDAKBERADAAN AUTOMATED 3-WAY MATCHING
+Sistem mengizinkan faktur penjualan (sales invoice) diterbitkan dan diposting ke
+jurnal tanpa verifikasi otomatis antara Customer Order, Bill of Lading (Surat Jalan),
+dan Sales Order.
+Konsekuensi: Potensi pencatatan penjualan fiktif atau prematur sebelum barang dikirim.
+
+[Kelemahan 3] KETIADAAN EXCEPTION REPORT ATAS UNBILLED SHIPMENT
+Departemen Akuntansi tidak memiliki laporan pengecualian berkala (weekly unbilled
+shipment report) yang mengidentifikasi Surat Jalan (BOL) yang telah diterbitkan
+gudang namun belum dibuatkan faktur penjualannya hingga akhir periode.
+Konsekuensi: Potensi understatement pada pendapatan penjualan dan piutang usaha.
+
+--------------------------------------------------------------------------------
+4. MATRIKS PENGUJIAN TRANSAKSI PENJUALAN (7 ASENSI ARENS BAB 14)
+--------------------------------------------------------------------------------
+Asersi 1: KETERJADIAN (OCCURRENCE)
+- Pengendalian Kunci: Penjualan dicatat hanya bila didukung Surat Jalan (BOL) sah
+  dan Pesanan Pelanggan yang telah diotorisasi.
+- TOC: Periksa sampel faktur untuk verifikasi lampiran BOL dan Customer Order.
+- STOT: Vouching dari sampel Jurnal Penjualan mundur ke Faktur Penjualan, Surat
+  Jalan (BOL), dan Pesanan Pelanggan.
+
+Asersi 2: KELENGKAPAN (COMPLETENESS)
+- Pengendalian Kunci: Dokumen pengiriman (BOL) bernomor urut cetak (prenumbered)
+  dan dipertanggungjawabkan periodik.
+- TOC: Periksa urutan nomor BOL dan teliti berkas exception report unbilled goods.
+- STOT: Tracing dari sampel dokumen Surat Jalan (BOL) di gudang logistik maju ke
+  Faktur Penjualan dan pencatatannya di Jurnal Penjualan.
+
+Asersi 3: KEAKURATAN (ACCURACY)
+- Pengendalian Kunci: Harga jual diambil otomatis oleh ERP dari Master Price List
+  resmi. Kalkulasi matematis dilakukan terotomatisasi.
+- TOC: Uji ITAC dengan mencoba menginput harga di luar daftar harga master.
+- STOT: Bandingkan harga faktur dengan daftar harga resmi terotorisasi; lakukan
+  penghitungan ulang (recalculation) perkalian dan penjumlahan faktur.
+
+Asersi 4: POSTING & PENGIKHTISARAN (POSTING & SUMMARIZATION)
+- Pengendalian Kunci: Posting otomatis dari Jurnal Penjualan ke Buku Pembantu
+  Piutang (AR Subledger) dan Buku Besar (General Ledger).
+- TOC: Periksa rekonsiliasi bulanan antara AR Subledger dengan akun Buku Besar.
+- STOT: Footing jurnal penjualan menggunakan audit software dan telusuri totalnya
+  ke akun pengendali di Buku Besar.
+
+Asersi 5: PENGKLASIFIKASIAN (CLASSIFICATION)
+- Pengendalian Kunci: Bagan akun (Chart of Accounts) standar terintegrasi dalam ERP
+  berdasarkan divisi alat medis/reagen.
+- TOC: Periksa indikasi reviu internal atas pengkodean akun transaksi penjualan.
+- STOT: Verifikasi ketepatan pembebanan akun penjualan dan akun piutang terhadap COA.
+
+Asersi 6: PENETAPAN WAKTU / PISAH BATAS (TIMING / CUTOFF)
+- Pengendalian Kunci: Prosedur mewajibkan tanggal faktur sama dengan tanggal fisik
+  pengiriman barang pada Surat Jalan.
+- TOC: Bandingkan tanggal Surat Jalan dengan tanggal pencatatan faktur pada ERP.
+- STOT: Uji pisah batas (cutoff test) transaksi penjualan 5 hari sebelum dan 5 hari
+  setelah tanggal neraca (31 Desember 2023).
+
+Asersi 7: PENYAJIAN & PENGUNGKAPAN (PRESENTATION)
+- Pengendalian Kunci: Direktur Keuangan mereviu laporan keuangan segmen dan transaksi
+  hubungan istimewa secara kuartalan.
+- TOC: Periksa notulen dan tanda tangan otorisasi laporan keuangan oleh Direksi.
+- STOT: Periksa pengungkapan catatan atas laporan keuangan (CALK) terkait konsentrasi
+  kredit dan kesesuaian penyajian dengan SAK/PSAK.
+
+--------------------------------------------------------------------------------
+5. BEDAH TEMUAN AUDIT MATERIAL (3 ANOMALI KASUS CHIPS)
+--------------------------------------------------------------------------------
+[TEMUAN AUDIT 1] PENJUALAN FIKTIF / PREMATUR (PT MEDIKA FARMA UTAMA)
+- Artefak Terkait     : Faktur Penjualan No. INV-2023-8890 tertanggal 29 Des 2023
+                        Nilai Transaksi: Rp1.200.000.000
+- Bukti Audit         : Surat Jalan (BOL) TIDAK DITEMUKAN (N/A) di departemen logistik.
+                        Jawaban Konfirmasi Positif tertanggal 10 Januari 2024 dari
+                        PT Medika Farma Utama menyatakan: "Kami tidak mencatat Invois
+                        INV-2023-8890 sebesar Rp1,2 Miliar karena barang pesanan
+                        belum pernah dikirimkan atau diterima hingga 31 Des 2023."
+- Asersi Terlanggar   : Keterjadian (Occurrence) dan Pisah Batas (Cutoff).
+- Dampak Salah Saji   : Pendapatan Penjualan dan Piutang Usaha OVERSTATED sebesar
+                        Rp1.200.000.000.
+
+[TEMUAN AUDIT 2] PENGIRIMAN BELUM DITAGIHKAN / UNBILLED SHIPMENT (RS CITRA MEDIKA)
+- Artefak Terkait     : Surat Jalan (BOL) No. BOL-2023-0412 tertanggal 24 Des 2023
+- Bukti Audit         : Pengiriman 3 Unit Ventilator ICU Type V2 High Performance telah
+                        diterima lengkap dan ditandatangani oleh bagian logistik RS Citra
+                        Medika pada 24 Desember 2023. Namun pada sistem NusantaraERP,
+                        status pengiriman masih "Unbilled" dan belum diterbitkan Faktur
+                        Penjualan hingga tutup buku 31 Desember 2023.
+- Asersi Terlanggar   : Kelengkapan (Completeness) dan Pisah Batas (Cutoff).
+- Dampak Salah Saji   : Pendapatan Penjualan dan Piutang Usaha UNDERSTATED sebesar
+                        Rp900.000.000.
+
+[TEMUAN AUDIT 3] CREDIT OVERRIDE & DISKON TIDAK SAH (KLINIK UTAMA SEHAT)
+- Artefak Terkait     : Faktur Penjualan No. INV-2023-8815 tertanggal 18 Des 2023
+                        Formulir Otorisasi Kredit Ref: CR-2023-12-09
+- Bukti Audit         : Batas kredit disetujui master adalah Rp300.000.000, dengan saldo
+                        berjalan Rp250.000.000. Pesanan baru sebesar Rp850.000.000
+                        menghasilkan total eksposur Rp1.100.000.000 (melampaui batas).
+                        ERP merekomendasikan DITOLAK, namun dieksekusi melalui Manual
+                        Override tanpa paraf/persetujuan Manajer Kredit. Selain itu,
+                        diberikan diskon khusus 15% (Rp150.000.000) tanpa persetujuan
+                        pada master price list (harga barang seharusnya Rp1.000.000.000).
+- Asersi Terlanggar   : Keakuratan (Accuracy) dan Otorisasi (Authorization).
+- Dampak Salah Saji   : Pendapatan Penjualan dan Piutang Usaha disajikan terlalu rendah
+                        sebesar Rp150.000.000 akibat diskon tidak sah.
+
+--------------------------------------------------------------------------------
+6. REKAPITULASI AYAT JURNAL PENYESUAIAN (AUDIT ADJUSTING JOURNAL ENTRIES / AJE)
+--------------------------------------------------------------------------------
+AJE No. 1: Pembatalan Penjualan Fiktif PT Medika Farma Utama (INV-2023-8890)
+   (D) 4100 - Pendapatan Penjualan                    Rp1.200.000.000
+       (K) 1120 - Piutang Usaha (PT Medika Farma)                     Rp1.200.000.000
+   (Koreksi atas pencatatan penjualan tanpa bukti pengiriman barang yang sah)
+
+AJE No. 2: Pencatatan Unbilled Shipment RS Citra Medika (BOL-2023-0412)
+   (D) 1120 - Piutang Usaha (RS Citra Medika)          Rp900.000.000
+       (K) 4100 - Pendapatan Penjualan                                Rp900.000.000
+   (Pencatatan pendapatan atas 3 unit ventilator ICU yang telah diterima pelanggan)
+
+AJE No. 3: Penyesuaian Diskon Khusus Tidak Terotorisasi Klinik Utama Sehat (INV-2023-8815)
+   (D) 1120 - Piutang Usaha (Klinik Utama Sehat)       Rp150.000.000
+       (K) 4100 - Pendapatan Penjualan                                Rp150.000.000
+   (Penyesuaian nilai transaksi ke harga resmi terdaftar akibat diskon unapproved 15%)
+
+TOTAL REKAPITULASI AYAT JURNAL PENYESUAIAN:
+   Total Debit  : Rp2.250.000.000
+   Total Kredit : Rp2.250.000.000
+
+--------------------------------------------------------------------------------
+7. REKONSILIASI DAMPAK TERHADAP LAPORAN KEUANGAN
+--------------------------------------------------------------------------------
+KETERANGAN                        SEBELUM AUDIT        PENYESUAIAN AJE      SETELAH AUDIT
+--------------------------------------------------------------------------------
+Pendapatan Penjualan Kotor     Rp245.800.000.000     (Rp150.000.000)*     Rp245.650.000.000
+Pendapatan Penjualan Bersih    Rp242.600.000.000     (Rp150.000.000)      Rp242.450.000.000
+Laba Kotor (Gross Profit)       Rp70.540.000.000     (Rp150.000.000)       Rp70.390.000.000
+Laba Operasional (EBIT)         Rp38.370.000.000     (Rp150.000.000)       Rp38.220.000.000
+Laba Sebelum Pajak (EBT)        Rp36.520.000.000     (Rp150.000.000)       Rp36.370.000.000
+Beban Pajak Penghasilan (22%)    Rp8.034.400.000      (Rp33.000.000)        Rp8.001.400.000
+Laba Bersih Tahun Berjalan      Rp28.485.600.000     (Rp117.000.000)       Rp28.368.600.000
+
+Piutang Usaha Bruto             Rp42.350.000.000     (Rp150.000.000)**     Rp42.200.000.000
+Penyisihan Piutang Ragu-Ragu    (Rp2.117.500.000)        Rp7.500.000       (Rp2.110.000.000)
+Piutang Usaha Bersih            Rp40.232.500.000     (Rp142.500.000)       Rp40.090.000.000
+
+Catatan Rekonsiliasi:
+*)  Net impact pada Penjualan: -Rp1.200.000.000 + Rp900.000.000 + Rp150.000.000 = -Rp150.000.000
+**) Net impact pada Piutang : -Rp1.200.000.000 + Rp900.000.000 + Rp150.000.000 = -Rp150.000.000
+
+--------------------------------------------------------------------------------
+8. REKOMENDASI PENGENDALIAN INTERNAL & KESIMPULAN OPINI
+--------------------------------------------------------------------------------
+REKOMENDASI PERBAIKAN MANAJEMEN:
+1. Konfigurasi Sistem ERP (Hard Control Limit):
+   Kunci sistem secara permanen untuk memblokir manual override atas plafon kredit.
+   Setiap pelampauan pagu wajib memerlukan otorisasi digital bertingkat (dual-sign-off)
+   dari Manajer Kredit dan Direktur Keuangan.
+2. Penerapan Fitur Automated 3-Way Match:
+   NusantaraERP harus memvalidasi kesesuaian kuantitas dan item barang antara Customer
+   Order, Bill of Lading, dan Sales Order sebelum tombol faktur (invoicing) dapat diaktifkan.
+3. Otomatisasi Laporan Unbilled Shipment Exception:
+   ERP wajib menerbitkan laporan pengecualian mingguan untuk seluruh Surat Jalan yang
+   berusia lebih dari 48 jam yang belum memiliki pasangan nomor faktur penjualan.
+
+KESIMPULAN OPINI AUDIT:
+Berdasarkan bukti audit yang cukup dan tepat (SA 500) yang telah diperoleh:
+Apabila manajemen PT Nusantara Jaya Distribusi bersedia membukukan seluruh Ayat Jurnal
+Penyesuaian (AJE 1 s.d. AJE 3) ke dalam buku besar dan laporan keuangan tahun buku 2023,
+maka auditor merekomendasikan penerbitan OPINI WAJAR TANPA PENGECUALIAN DENGAN PENYESUAIAN
+(Unqualified Opinion with Adjustments).
+
+Namun, apabila manajemen menolak melakukan penyesuaian atas salah saji material tersebut
+(khususnya pengakuan penjualan fiktif Rp1,2 Miliar), auditor berkewajiban merespons sesuai
+SA 705 dengan menerbitkan OPINI WAJAR DENGAN PENGECUALIAN (Qualified Opinion) atau
+OPINI TIDAK WAJAR (Adverse Opinion) dengan alasan salah saji material yang pervasif.
+
+================================================================================
+Ditandatangani untuk dan atas nama Auditor:
+KAP INDONESIA & REKAN
+Jakarta, 15 Januari 2024
+================================================================================
