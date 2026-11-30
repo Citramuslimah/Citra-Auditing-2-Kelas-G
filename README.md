@@ -20,7 +20,7 @@
     </tr>
     <tr>
       <td>Kelas</td>
-      <td>D</td>
+      <td>G</td>
     </tr>
     <tr>
       <td>Dosen Pengampu</td>
