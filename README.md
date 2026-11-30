@@ -68,3 +68,5 @@ Berisi materi pembuatan video edukasi mengenai Audit Siklus Penjualan dan Penagi
 - **Sesi 3**: Naskah 3.docx — Metodologi Pengujian Pengendalian & Substantif Transaksi (00:30 – 00:45)
 - **Sesi 4**: Naskah 4.docx — Dampak Hasil Pengujian & Konfirmasi Saldo (00:45 – 01:00)
 - **Video**: Video 1 (online-video-cutter.com).mp4
+
+**Link Video:** https://drive.google.com/file/d/1rv0FsVlYYjxbboZIIWgSvOI9as1ul7zP/view?usp=sharing
