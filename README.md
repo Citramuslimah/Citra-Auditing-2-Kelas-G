@@ -16,7 +16,7 @@
     </tr>
     <tr>
       <td>Mata Kuliah</td>
-      <td>Pengkodean dan Pemograman</td>
+      <td>Pengauditan dan Asurans 2</td>
     </tr>
     <tr>
       <td>Kelas</td>
