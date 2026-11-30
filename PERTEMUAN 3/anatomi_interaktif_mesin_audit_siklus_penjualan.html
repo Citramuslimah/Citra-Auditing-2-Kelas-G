@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Interaktif Mesin Audit Siklus Penjualan — PT NJD (Arens Ch. 14)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #070d19;
+      --card-bg: #0f172a;
+      --border-color: #1e293b;
+      --border-highlight: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-red: #ef4444;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-blue: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.06) 0%, transparent 45%);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+    }
+
+    /* Engineering Grid Background inside Viewport */
+    .blueprint-grid {
+      background-color: #080f1e;
+      background-image: 
+        radial-gradient(circle at 50% 45%, rgba(23, 37, 84, 0.75) 0%, rgba(8, 15, 30, 0.96) 75%),
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    /* Animated Laser Flow */
+    @keyframes dashFlowForward {
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+
+    @keyframes dashFlowReverse {
+      to {
+        stroke-dashoffset: 36;
+      }
+    }
+
+    @keyframes pulseBeacon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    @keyframes floatPod {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes scanSweep {
+      0% { transform: translateX(-380px); opacity: 0; }
+      15% { opacity: 0.35; }
+      85% { opacity: 0.35; }
+      100% { transform: translateX(380px); opacity: 0; }
+    }
+
+    .laser-vouch-active {
+      animation: dashFlowForward 0.7s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.9));
+    }
+
+    .laser-trace-active {
+      animation: dashFlowForward 0.7s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.9));
+    }
+
+    .beacon-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseBeacon 1.6s ease-in-out infinite;
+    }
+
+    .scan-beam {
+      animation: scanSweep 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Interactive SVG Assemblies */
+    .interactive-assembly {
+      cursor: pointer;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .interactive-assembly:hover {
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.75));
+    }
+
+    .pod-selected {
+      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.85)) !important;
+    }
+
+    .piston-transition {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .needle-transition {
+      transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 0px 0px;
+    }
+
+    .lever-transition {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 15px -33px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090e1a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-6 flex justify-center">
+
+<div class="w-full max-w-6xl flex flex-col gap-5">
+
+  <!-- Main Engineering Apparatus Card -->
+  <div class="bg-slate-900/95 border border-slate-800 rounded-xl shadow-2xl overflow-hidden backdrop-blur-sm">
+
+    <!-- Top Technical Header -->
+    <div class="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse shadow-[0_0_8px_#38bdf8]"></span>
+        <h1 class="font-mono-tech text-xs sm:text-sm font-bold tracking-wider text-sky-400">
+          FIG 01 // SALES CYCLE OPTICAL RIG &amp; GANTRY SORTER
+        </h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="systemHealthBadge" class="font-mono-tech text-[11px] px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">
+          STATUS: 3 ANOMALI TERDETEKSI
+        </span>
+        <span class="font-mono-tech text-[11px] text-slate-400 hidden md:inline">
+          SPEC: ARENS CH-14 / PT NUSANTARA JAYA DISTRIBUSI
+        </span>
+      </div>
+    </div>
+
+    <!-- Interactive Control Deck -->
+    <div class="px-4 py-3 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Direction of Testing Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono-tech text-[11px] text-slate-400 mr-1">ARAH UJI:</span>
+        <button id="btnNeutral" onclick="setAuditMode('neutral')" class="font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-sky-500/50 bg-sky-500/15 text-sky-300 hover:bg-slate-800 transition flex items-center gap-1.5">
+          <span>⟲</span> Standby
+        </button>
+        <button id="btnVouch" onclick="setAuditMode('vouching')" class="font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-red-400 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span> Vouching (Occurrence)
+        </button>
+        <button id="btnTrace" onclick="setAuditMode('tracing')" class="font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-sky-400 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span> Tracing (Completeness)
+        </button>
+        <button id="btnSweep" onclick="runAutoSweep()" class="font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition flex items-center gap-1.5">
+          <span>▶</span> Simulasi Audit
+        </button>
+      </div>
+
+      <!-- Right: Pod Selectors & Control Remediation Switch -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono-tech text-[11px] text-slate-400 mr-1">POD ANOMALI:</span>
+        <button id="btnPod1" onclick="selectItem('pod1')" class="font-mono-tech text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-red-300 hover:border-red-400 transition">
+          Pod 1: Fiktif
+        </button>
+        <button id="btnPod2" onclick="selectItem('pod2')" class="font-mono-tech text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-sky-300 hover:border-sky-400 transition">
+          Pod 2: Unbilled
+        </button>
+        <button id="btnPod3" onclick="selectItem('pod3')" class="font-mono-tech text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-amber-300 hover:border-amber-400 transition">
+          Pod 3: Diskon
+        </button>
+
+        <div class="h-5 w-px bg-slate-700 mx-1 hidden sm:block"></div>
+
+        <!-- Toggle Remediation Simulation -->
+        <button id="btnRemediation" onclick="toggleRemediation()" class="font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-500/50 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5">
+          <span id="remediationIcon">🔓</span>
+          <span id="remediationLabel">Uji Remediasi Kontrol</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Isometric Optical Rig Viewport -->
+    <div class="relative blueprint-grid flex justify-center items-center p-2 sm:p-4 overflow-hidden">
+
+      <!-- Floating HUD Legend Overlay (Top Left) -->
+      <div class="absolute top-3 left-3 z-10 pointer-events-none hidden sm:flex flex-col gap-1.5 bg-slate-950/80 border border-slate-800/90 px-3 py-2 rounded-lg backdrop-blur-md">
+        <div class="font-mono-tech text-[10px] text-slate-400 tracking-wider">INSPEKSI KOMPONEN LANGSUNG:</div>
+        <div class="font-mono-tech text-[11px] text-slate-200 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Klik Manifold / Katup / Dial / Pod pada rig
+        </div>
+      </div>
+
+      <!-- Floating HUD Mode Badge (Top Right) -->
+      <div id="hudModePill" class="absolute top-3 right-3 z-10 font-mono-tech text-[11px] px-3 py-1.5 rounded-lg bg-slate-950/85 border border-slate-700 text-slate-300 backdrop-blur-md">
+        OPTICAL RIG: IDLE
+      </div>
+
+      <svg id="apparatusSvg" viewBox="0 0 920 530" class="w-full max-w-[940px] h-auto select-none">
+        <defs>
+          <linearGradient id="basePlateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e293b"/>
+            <stop offset="50%" stop-color="#334155"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <linearGradient id="brassValveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#b45309"/>
+          </linearGradient>
+          <linearGradient id="greenValveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#10b981"/>
+            <stop offset="100%" stop-color="#047857"/>
+          </linearGradient>
+          <linearGradient id="scanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.25"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+          <filter id="glowRed" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+
+        <!-- Main Centered Isometric Coordinate Group -->
+        <g transform="translate(460, 265)">
+
+          <!-- Ground Drop Shadow -->
+          <polygon points="0,-78 355,82 0,248 -355,82" fill="#020617" opacity="0.75"/>
+
+          <!-- Ground Baseplate 3D Slab -->
+          <polygon points="-340,70 0,230 0,260 -340,100" fill="#090e1a" stroke="#1e293b" stroke-width="1.5"/>
+          <polygon points="0,230 340,70 340,100 0,260" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+          <polygon points="0,-85 340,70 0,230 -340,70" fill="url(#basePlateGrad)" stroke="#475569" stroke-width="2"/>
+
+          <!-- Subtle Isometric Calibration Grid Lines on Baseplate -->
+          <line x1="-170" y1="-7.5" x2="170" y2="150" stroke="#475569" stroke-width="0.7" stroke-dasharray="4,4" opacity="0.5"/>
+          <line x1="170" y1="-7.5" x2="-170" y2="150" stroke="#475569" stroke-width="0.7" stroke-dasharray="4,4" opacity="0.5"/>
+
+          <!-- Rubber Vibration Feet -->
+          <ellipse cx="-300" cy="85" rx="14" ry="7" fill="#020617" stroke="#1e293b"/>
+          <ellipse cx="300" cy="85" rx="14" ry="7" fill="#020617" stroke="#1e293b"/>
+          <ellipse cx="0" cy="245" rx="18" ry="9" fill="#020617" stroke="#1e293b"/>
+          <ellipse cx="0" cy="-70" rx="14" ry="7" fill="#020617" stroke="#1e293b"/>
+
+          <!-- ========================================================= -->
+          <!-- TRACING RAIL (LEFT: SHIPPING BOL -> JOURNAL PENJUALAN)    -->
+          <!-- ========================================================= -->
+          <g id="railTracing" class="interactive-assembly" onclick="setAuditMode('tracing')">
+            <polygon points="-240,20 -70,105 -78,110 -248,25" fill="#64748b"/>
+            <polygon points="-240,20 -70,105 -70,114 -240,29" fill="#334155"/>
+            <!-- Tick Graduations -->
+            <line x1="-220" y1="30" x2="-225" y2="34" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="-180" y1="50" x2="-185" y2="54" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="-140" y1="70" x2="-145" y2="74" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="-100" y1="90" x2="-105" y2="94" stroke="#94a3b8" stroke-width="1.5"/>
+            <!-- Rail Endpoint Nodes -->
+            <circle cx="-240" cy="22" r="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <circle cx="-72" cy="106" r="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="-255" y="8" fill="#cbd5e1" font-size="9.5" font-weight="bold" font-family="'JetBrains Mono'">TRACING RAIL (COMPLETENESS)</text>
+            <text x="-255" y="19" fill="#38bdf8" font-size="8" font-family="'JetBrains Mono'">BOL GUDANG &rarr; JURNAL</text>
+          </g>
+
+          <!-- ========================================================= -->
+          <!-- VOUCHING RAIL (RIGHT: JURNAL PENJUALAN -> SHIPPING BOL)   -->
+          <!-- ========================================================= -->
+          <g id="railVouching" class="interactive-assembly" onclick="setAuditMode('vouching')">
+            <polygon points="70,105 240,20 248,25 78,110" fill="#64748b"/>
+            <polygon points="70,105 240,20 240,29 70,114" fill="#334155"/>
+            <!-- Tick Graduations -->
+            <line x1="90" y1="95" x2="95" y2="99" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="130" y1="75" x2="135" y2="79" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="170" y1="55" x2="175" y2="59" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="210" y1="35" x2="215" y2="39" stroke="#94a3b8" stroke-width="1.5"/>
+            <!-- Rail Endpoint Nodes -->
+            <circle cx="240" cy="22" r="5" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+            <circle cx="72" cy="106" r="5" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+            <text x="105" y="8" fill="#cbd5e1" font-size="9.5" font-weight="bold" font-family="'JetBrains Mono'">VOUCHING RAIL (OCCURRENCE)</text>
+            <text x="105" y="19" fill="#f87171" font-size="8" font-family="'JetBrains Mono'">JURNAL &rarr; BOL GUDANG</text>
+          </g>
+
+          <!-- Dynamic Optical Laser Beams + Animated Data Packets -->
+          <g id="laserVouchGroup" opacity="0" style="transition: opacity 0.3s ease;">
+            <line id="laserVouch" x1="238" y1="22" x2="72" y2="105" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="10,8"/>
+            <circle r="5" fill="#fca5a5" filter="url(#glowRed)">
+              <animateMotion dur="1.1s" repeatCount="indefinite" path="M 238,22 L 72,105"/>
+            </circle>
+          </g>
+
+          <g id="laserTraceGroup" opacity="0" style="transition: opacity 0.3s ease;">
+            <line id="laserTrace" x1="-238" y1="22" x2="-72" y2="105" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="10,8"/>
+            <circle r="5" fill="#bae6fd" filter="url(#glowCyan)">
+              <animateMotion dur="1.1s" repeatCount="indefinite" path="M -238,22 L -72,105"/>
+            </circle>
+          </g>
+
+          <!-- Central Gantry Structure (Sintered Bronze / Steel Housing) -->
+          <polygon points="-35,55 35,20 35,-125 -35,-90" fill="#475569" stroke="#64748b" stroke-width="1.2"/>
+          <polygon points="35,20 95,50 95,-95 35,-125" fill="#334155" stroke="#475569" stroke-width="1.2"/>
+          <polygon points="-35,-90 35,-125 95,-95 35,-60" fill="#64748b" stroke="#94a3b8" stroke-width="1.2"/>
+
+          <!-- ========================================================= -->
+          <!-- ASSEMBLY A: 3-WAY DIFFERENTIAL MATCHING MANIFOLD          -->
+          <!-- ========================================================= -->
+          <g id="manifoldGroup" class="interactive-assembly" transform="translate(0, -65)" onclick="selectItem('manifold')">
+            <!-- Piston 1: Customer Order (CO) -->
+            <g class="piston-transition" id="pistonCO">
+              <polygon points="-85,10 -55,-5 -55,-45 -85,-30" fill="#cbd5e1" stroke="#475569"/>
+              <polygon points="-55,-5 -25,10 -25,-30 -55,-45" fill="#94a3b8" stroke="#475569"/>
+              <polygon points="-85,-30 -55,-45 -25,-30 -55,-15" fill="#f1f5f9" stroke="#475569"/>
+              <text x="-55" y="-12" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="bold" font-family="'JetBrains Mono'">C.O.</text>
+            </g>
+
+            <!-- Piston 2: Sales Order (SO) -->
+            <g class="piston-transition" id="pistonSO">
+              <polygon points="-30,35 0,20 0,-20 -30,-5" fill="#cbd5e1" stroke="#475569"/>
+              <polygon points="0,20 30,35 30,-5 0,-20" fill="#94a3b8" stroke="#475569"/>
+              <polygon points="-30,-5 0,-20 30,-5 0,10" fill="#f1f5f9" stroke="#475569"/>
+              <text x="0" y="12" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="bold" font-family="'JetBrains Mono'">S.O.</text>
+            </g>
+
+            <!-- Piston 3: Bill of Lading (BOL / Surat Jalan) -->
+            <g class="piston-transition" id="pistonBOL" transform="translate(10, 8)">
+              <polygon points="25,60 55,45 55,5 25,20" fill="#cbd5e1" stroke="#475569"/>
+              <polygon points="55,45 85,60 85,20 55,5" fill="#94a3b8" stroke="#475569"/>
+              <polygon points="25,20 55,5 85,20 55,35" fill="#f1f5f9" stroke="#475569"/>
+              <text x="55" y="38" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="bold" font-family="'JetBrains Mono'">B.O.L.</text>
+            </g>
+
+            <!-- Interlock Bridge Indicator between CO, SO, and BOL -->
+            <line id="manifoldBridgeLine" x1="-55" y1="-30" x2="65" y2="28" stroke="#ef4444" stroke-width="3" stroke-dasharray="5,3"/>
+            <circle id="manifoldBeacon" cx="0" cy="-2" r="5.5" fill="#ef4444" class="beacon-pulse"/>
+            <rect x="-66" y="-68" width="132" height="16" rx="4" fill="#090e1a" stroke="#475569" stroke-width="1"/>
+            <text id="manifoldLabel" x="0" y="-57" text-anchor="middle" fill="#f87171" font-size="8" font-weight="bold" font-family="'JetBrains Mono'">3-WAY MATCH: BROKEN</text>
+          </g>
+
+          <!-- ========================================================= -->
+          <!-- ASSEMBLY B: CREDIT LIMIT OVERRIDE VALVE ASSEMBLY          -->
+          <!-- ========================================================= -->
+          <g id="creditValveGroup" class="interactive-assembly" transform="translate(190, -40)" onclick="selectItem('valve')">
+            <polygon id="valveFaceLeft" points="-25,12 25,-12 25,-52 -25,-28" fill="url(#brassValveGrad)" stroke="#78350f"/>
+            <polygon id="valveFaceRight" points="25,-12 55,2 55,-38 25,-52" fill="#b45309" stroke="#78350f"/>
+            <polygon id="valveFaceTop" points="-25,-28 25,-52 55,-38 5,-14" fill="#fbbf24" stroke="#78350f"/>
+            <!-- Valve Lever & Spring -->
+            <g id="valveLever" class="lever-transition">
+              <line x1="15" y1="-33" x2="45" y2="-75" stroke="#ef4444" stroke-width="4.5" stroke-linecap="round"/>
+              <circle id="valveKnob" cx="45" cy="-75" r="7.5" fill="#ef4444" class="beacon-pulse"/>
+            </g>
+            <rect x="42" y="-96" width="142" height="17" rx="4" fill="#090e1a" stroke="#475569"/>
+            <text id="valveStatusText" x="113" y="-84" text-anchor="middle" fill="#f87171" font-size="8.5" font-weight="bold" font-family="'JetBrains Mono'">CR-BYPASS [BREACHED]</text>
+          </g>
+
+          <!-- ========================================================= -->
+          <!-- ASSEMBLY C: MASTER PRICE COMPARATOR GAUGE                 -->
+          <!-- ========================================================= -->
+          <g id="priceGaugeGroup" class="interactive-assembly" transform="translate(-170, -85)" onclick="selectItem('gauge')">
+            <polygon points="-10,20 10,10 10,55 -10,65" fill="#475569" stroke="#64748b"/>
+            <circle id="gaugeOuterRing" cx="0" cy="0" r="32" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+            <circle cx="0" cy="0" r="26" fill="#090e1a"/>
+            <!-- Dial Scale Marks -->
+            <line x1="0" y1="-22" x2="0" y2="-17" stroke="#10b981" stroke-width="2"/>
+            <line x1="-16" y1="-15" x2="-12" y2="-11" stroke="#ef4444" stroke-width="2"/>
+            <line x1="16" y1="-15" x2="12" y2="-11" stroke="#94a3b8" stroke-width="1.5"/>
+            <!-- Needle (Deflected to -15% unauthorized discount, rotates to 0 deg when remediated) -->
+            <g id="gaugeNeedleGroup" class="needle-transition" style="transform: rotate(-38deg);">
+              <line x1="0" y1="3" x2="0" y2="-20" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <circle cx="0" cy="0" r="3.5" fill="#f8fafc"/>
+            <rect x="-46" y="-52" width="92" height="16" rx="4" fill="#090e1a" stroke="#475569"/>
+            <text x="0" y="-41" text-anchor="middle" fill="#cbd5e1" font-size="7.5" font-weight="bold" font-family="'JetBrains Mono'">MASTER PRICE DIAL</text>
+            <text id="gaugeDevText" x="0" y="16" text-anchor="middle" fill="#fbbf24" font-size="7.5" font-weight="bold" font-family="'JetBrains Mono'">DEV: -15%</text>
+          </g>
+
+          <!-- ========================================================= -->
+          <!-- ANOMALY POD 1: INV-2023-8890 (Occurrence / Fictitious)    -->
+          <!-- ========================================================= -->
+          <g id="pod1" class="interactive-assembly" transform="translate(185, 105)" onclick="selectItem('pod1')">
+            <polygon points="-45,22 45,-22 45,-4 -45,40" fill="#7f1d1d" stroke="#ef4444" stroke-width="1.5"/>
+            <polygon points="45,-22 68,-10 68,8 45,-4" fill="#991b1b" stroke="#ef4444" stroke-width="1.5"/>
+            <polygon points="-45,22 45,-22 68,-10 -22,34" fill="#b91c1c" stroke="#f87171" stroke-width="1.5"/>
+            <circle cx="48" cy="-12" r="4" fill="#fca5a5" class="beacon-pulse"/>
+            <text x="10" y="6" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold" font-family="'JetBrains Mono'">POD 1: FICTITIOUS</text>
+            <text x="10" y="18" text-anchor="middle" fill="#fecaca" font-size="7.5" font-family="'JetBrains Mono'">INV-8890 (-Rp1,2M)</text>
+          </g>
+
+          <!-- ========================================================= -->
+          <!-- ANOMALY POD 2: BOL-2023-0412 (Completeness / Unbilled)    -->
+          <!-- ========================================================= -->
+          <g id="pod2" class="interactive-assembly" transform="translate(-195, 105)" onclick="selectItem('pod2')">
+            <polygon points="-45,22 45,-22 45,-4 -45,40" fill="#1e3a5f" stroke="#0284c7" stroke-width="1.5"/>
+            <polygon points="45,-22 68,-10 68,8 45,-4" fill="#0369a1" stroke="#0284c7" stroke-width="1.5"/>
+            <polygon points="-45,22 45,-22 68,-10 -22,34" fill="#0284c7" stroke="#38bdf8" stroke-width="1.5"/>
+            <circle cx="-25" cy="22" r="4" fill="#bae6fd" class="beacon-pulse"/>
+            <text x="10" y="6" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold" font-family="'JetBrains Mono'">POD 2: UNBILLED</text>
+            <text x="10" y="18" text-anchor="middle" fill="#e0f2fe" font-size="7.5" font-family="'JetBrains Mono'">BOL-0412 (+Rp900Jt)</text>
+          </g>
+
+          <!-- ========================================================= -->
+          <!-- ANOMALY POD 3: INV-2023-8815 (Accuracy / Discount Bypass) -->
+          <!-- ========================================================= -->
+          <g id="pod3" class="interactive-assembly" transform="translate(0, 175)" onclick="selectItem('pod3')">
+            <polygon points="-50,24 50,-24 50,-6 -50,42" fill="#713f12" stroke="#d97706" stroke-width="1.5"/>
+            <polygon points="50,-24 72,-12 72,6 50,-6" fill="#b45309" stroke="#d97706" stroke-width="1.5"/>
+            <polygon points="-50,24 50,-24 72,-12 -28,36" fill="#d97706" stroke="#fcd34d" stroke-width="1.5"/>
+            <circle cx="52" cy="-14" r="4" fill="#fef08a" class="beacon-pulse"/>
+            <text x="10" y="6" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold" font-family="'JetBrains Mono'">POD 3: ACCURACY ADJ</text>
+            <text x="10" y="18" text-anchor="middle" fill="#fef3c7" font-size="7.5" font-family="'JetBrains Mono'">INV-8815 (+Rp150Jt)</text>
+          </g>
+
+          <!-- Animated Optical Scanner Sweep Overlay -->
+          <rect id="opticalSweepRect" x="-40" y="-140" width="80" height="390" fill="url(#scanGrad)" opacity="0"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Live Telemetry Readout Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 border-t border-slate-800 bg-slate-950">
+      <!-- Telemetry 1: Direction of Testing -->
+      <div class="p-4 sm:p-5 border-b lg:border-b-0 lg:border-r border-slate-800 font-mono-tech">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold text-slate-400 tracking-wider">TELEMETRI ARAH PENGUJIAN (DIRECTION OF TESTING)</span>
+          <span id="assertionTag" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">ASERSI: STANDBY</span>
+        </div>
+        <div class="text-sm font-bold text-emerald-400 mb-1.5" id="testModeStatus">STANDBY: READY FOR PROCEDURE</div>
+        <div class="text-xs text-slate-300 leading-relaxed font-sans" id="testModeDesc">
+          Pilih <strong>Vouching</strong> untuk menguji potensi salah saji lebih (<em>overstatement / occurrence</em>), atau <strong>Tracing</strong> untuk menguji potensi salah saji kurang (<em>understatement / completeness</em>). Anda juga dapat mengklik langsung komponen di atas rig.
+        </div>
+      </div>
+
+      <!-- Telemetry 2: Live AJE Balancing Matrix -->
+      <div class="p-4 sm:p-5 font-mono-tech">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold text-slate-400 tracking-wider">MATRIKS JURNAL PENYESUAIAN (INTERACTIVE AJE)</span>
+          <span id="ajeCountBadge" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">3/3 AJE POSTED</span>
+        </div>
+        <div class="text-sm font-bold text-emerald-400 mb-1.5" id="ajeBalanceStatus">AJE BALANCE: ACTIVE &amp; VERIFIED</div>
+        <div class="text-xs text-slate-200 leading-relaxed" id="ajeBalanceNumbers">
+          &Sigma; DEBIT: Rp2.250.000.000 &nbsp;|&nbsp; &Sigma; KREDIT: Rp2.250.000.000<br>
+          <span class="text-slate-400">Dampak Bersih Penjualan: -Rp150.000.000 | Saldo Audited: Rp245.650.000.000</span>
+        </div>
+        <!-- Interactive AJE Toggles -->
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap gap-2">
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer bg-slate-900 px-2.5 py-1 rounded border border-slate-800 hover:border-slate-600">
+            <input type="checkbox" id="chkAje1" checked onchange="recalculateAJE()" class="accent-red-500 rounded">
+            <span>AJE 1 (-Rp1,2M)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer bg-slate-900 px-2.5 py-1 rounded border border-slate-800 hover:border-slate-600">
+            <input type="checkbox" id="chkAje2" checked onchange="recalculateAJE()" class="accent-sky-400 rounded">
+            <span>AJE 2 (+Rp900Jt)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer bg-slate-900 px-2.5 py-1 rounded border border-slate-800 hover:border-slate-600">
+            <input type="checkbox" id="chkAje3" checked onchange="recalculateAJE()" class="accent-amber-400 rounded">
+            <span>AJE 3 (+Rp150Jt)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dynamic Inspection & Audit Working Paper Panel -->
+    <div class="p-5 sm:p-6 bg-slate-900/80 border-t border-slate-800">
+      <div id="inspectorContainer">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // State Management
+  let currentMode = 'neutral';
+  let currentSelectedItem = 'default';
+  let isRemediated = false;
+  let sweepInterval = null;
+
+  const UNADJUSTED_SALES = 245800000000; // Rp245.800.000.000
+
+  // Knowledge Base for Every Interactive Element on the Rig
+  const inspectionDatabase = {
+    default: {
+      title: "Petunjuk Operasi & Arsitektur Mesin Audit (Arens Ch. 14)",
+      badge: "OVERVIEW SISTEM",
+      badgeColor: "text-sky-400 border-sky-500/30 bg-sky-500/10",
+      body: `
+        <p class="text-sm text-slate-300 leading-relaxed mb-3">
+          Mesin optik di atas memodelkan pengendalian aplikasi internal sistem <strong>NusantaraERP</strong> pada siklus penjualan dan penagihan (<em>Sales and Collection Cycle</em>) ke dalam arsitektur mekanis:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-slate-950/90 border border-slate-800">
+            <div class="font-mono-tech font-bold text-slate-200 mb-1">1. 3-Way Matching Manifold</div>
+            <p class="text-slate-400 leading-relaxed">Menyelaraskan <em>Customer Order (CO)</em>, <em>Sales Order (SO)</em>, dan <em>Bill of Lading (BOL)</em> sebelum faktur diterbitkan.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-950/90 border border-slate-800">
+            <div class="font-mono-tech font-bold text-amber-400 mb-1">2. Credit Override Valve</div>
+            <p class="text-slate-400 leading-relaxed">Katup pengaman batas kredit pelanggan. Status <em>Breached</em> menunjukkan staf penjualan dapat mem-bypass limit kredit.</p>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-950/90 border border-slate-800">
+            <div class="font-mono-tech font-bold text-sky-400 mb-1">3. Master Price Comparator</div>
+            <p class="text-slate-400 leading-relaxed">Dial pembanding harga faktur terhadap daftar harga induk (<em>Master Price List</em>) untuk mendeteksi diskon tak terotorisasi.</p>
+          </div>
+        </div>
+      `,
+      journalHtml: ""
+    },
+    pod1: {
+      title: "Temuan Audit 01: Faktur Fiktif / Prematur PT Medika Farma Utama (Rp1.200.000.000)",
+      badge: "POD 1 // OCCURRENCE & CUTOFF",
+      badgeColor: "text-red-400 border-red-500/30 bg-red-500/10",
+      modeTrigger: "vouching",
+      body: `
+        <div class="space-y-2 text-sm text-slate-300 leading-relaxed">
+          <p><strong class="text-slate-100">Kondisi Temuan:</strong> Faktur <span class="font-mono-tech text-red-300">INV-2023-8890</span> dicatat pada 29 Desember 2023 tanpa adanya Surat Jalan (<span class="font-mono-tech">BOL</span>) fisik dari gudang. Konfirmasi positif piutang dari pelanggan menyatakan barang belum pernah dikirim hingga awal Januari 2024.</p>
+          <p><strong class="text-slate-100">Asersi Dilanggar:</strong> <span class="text-red-400 font-semibold">Keterkejadian (Occurrence)</span> &amp; <span class="text-red-400 font-semibold">Pisah Batas (Cutoff)</span> — menyebabkan <em>overstatement</em> pada Penjualan dan Piutang Usaha.</p>
+          <p><strong class="text-slate-100">Kelemahan Pengendalian Internal:</strong> Ketiadaan <em>automated 3-way matching</em> wajib yang mengunci penerbitan faktur apabila nomor Surat Jalan yang tervalidasi gudang belum diinput.</p>
+        </div>
+      `,
+      journalHtml: `
+        <div class="mt-4 bg-slate-950 border border-slate-800 border-l-4 border-l-red-500 rounded-lg p-3.5 font-mono-tech text-xs">
+          <div class="text-red-400 font-bold mb-2">REKOMENDASI AYAT JURNAL PENYESUAIAN (AJE 1 — REVERSAL):</div>
+          <div class="flex justify-between py-1 border-b border-slate-800/70">
+            <span>Dr. 4100 - Penjualan</span>
+            <span class="text-slate-100 font-semibold">Rp1.200.000.000</span>
+          </div>
+          <div class="flex justify-between py-1 pl-6 text-slate-400">
+            <span>Cr. 1120 - Piutang Usaha (PT Medika Farma Utama)</span>
+            <span>Rp1.200.000.000</span>
+          </div>
+        </div>
+      `
+    },
+    pod2: {
+      title: "Temuan Audit 02: Pengiriman Belum Ditagih RS Citra Medika (Rp900.000.000)",
+      badge: "POD 2 // COMPLETENESS & CUTOFF",
+      badgeColor: "text-sky-400 border-sky-500/30 bg-sky-500/10",
+      modeTrigger: "tracing",
+      body: `
+        <div class="space-y-2 text-sm text-slate-300 leading-relaxed">
+          <p><strong class="text-slate-100">Kondisi Temuan:</strong> Surat Jalan <span class="font-mono-tech text-sky-300">BOL-2023-0412</span> bertanggal 24 Desember 2023 (pengiriman 3 unit Ventilator ICU) telah ditandatangani penerima di RS Citra Medika, namun belum diterbitkan faktur penjualan hingga tutup buku 31 Desember 2023.</p>
+          <p><strong class="text-slate-100">Asersi Dilanggar:</strong> <span class="text-sky-400 font-semibold">Kelengkapan (Completeness)</span> &amp; <span class="text-sky-400 font-semibold">Pisah Batas (Cutoff)</span> — menyebabkan <em>understatement</em> pada Penjualan dan Piutang Usaha.</p>
+          <p><strong class="text-slate-100">Kelemahan Pengendalian Internal:</strong> Modul akuntansi tidak menghasilkan <em>Unbilled Shipping Exception Report</em> harian/mingguan untuk mendeteksi Surat Jalan terbuka yang belum ditagih.</p>
+        </div>
+      `,
+      journalHtml: `
+        <div class="mt-4 bg-slate-950 border border-slate-800 border-l-4 border-l-sky-400 rounded-lg p-3.5 font-mono-tech text-xs">
+          <div class="text-sky-400 font-bold mb-2">REKOMENDASI AYAT JURNAL PENYESUAIAN (AJE 2 — ACCRUAL):</div>
+          <div class="flex justify-between py-1 border-b border-slate-800/70">
+            <span>Dr. 1120 - Piutang Usaha (RS Citra Medika)</span>
+            <span class="text-slate-100 font-semibold">Rp900.000.000</span>
+          </div>
+          <div class="flex justify-between py-1 pl-6 text-slate-400">
+            <span>Cr. 4100 - Penjualan</span>
+            <span>Rp900.000.000</span>
+          </div>
+        </div>
+      `
+    },
+    pod3: {
+      title: "Temuan Audit 03: Diskon Tanpa Otorisasi & Bypass Batas Kredit (Rp150.000.000)",
+      badge: "POD 3 // ACCURACY & AUTHORIZATION",
+      badgeColor: "text-amber-400 border-amber-500/30 bg-amber-500/10",
+      modeTrigger: "neutral",
+      body: `
+        <div class="space-y-2 text-sm text-slate-300 leading-relaxed">
+          <p><strong class="text-slate-100">Kondisi Temuan:</strong> Faktur <span class="font-mono-tech text-amber-300">INV-2023-8815</span> kepada Klinik Utama Sehat (nilai bruto Rp1.000.000.000) diberikan potongan harga 15% (Rp150.000.000) secara manual tanpa paraf otorisasi. Selain itu, pesanan tetap diproses meskipun limit kredit Rp300 juta telah terlampaui.</p>
+          <p><strong class="text-slate-100">Asersi Dilanggar:</strong> <span class="text-amber-400 font-semibold">Keakuratan (Accuracy)</span> &amp; <span class="text-amber-400 font-semibold">Otorisasi (Authorization)</span>.</p>
+          <p><strong class="text-slate-100">Kelemahan Pengendalian Internal:</strong> Fitur <em>manual credit override</em> dan modifikasi harga pada NusantaraERP tidak dikunci oleh matriks otorisasi bertingkat Manajer Kredit &amp; Direktur Penjualan.</p>
+        </div>
+      `,
+      journalHtml: `
+        <div class="mt-4 bg-slate-950 border border-slate-800 border-l-4 border-l-amber-500 rounded-lg p-3.5 font-mono-tech text-xs">
+          <div class="text-amber-400 font-bold mb-2">REKOMENDASI AYAT JURNAL PENYESUAIAN (AJE 3 — KOREKSI DISKON):</div>
+          <div class="flex justify-between py-1 border-b border-slate-800/70">
+            <span>Dr. 1120 - Piutang Usaha (Klinik Utama Sehat)</span>
+            <span class="text-slate-100 font-semibold">Rp150.000.000</span>
+          </div>
+          <div class="flex justify-between py-1 pl-6 text-slate-400">
+            <span>Cr. 4100 - Penjualan</span>
+            <span>Rp150.000.000</span>
+          </div>
+        </div>
+      `
+    },
+    manifold: {
+      title: "Komponen Mekanis: 3-Way Differential Matching Manifold (CO - SO - BOL)",
+      badge: "SUB-ASSEMBLY // APPLICATION CONTROL",
+      badgeColor: "text-emerald-400 border-emerald-500/30 bg-emerald-500/10",
+      body: `
+        <div class="space-y-2 text-sm text-slate-300 leading-relaxed">
+          <p><strong class="text-slate-100">Fungsi Pengendalian (Arens Ch. 14):</strong> Memastikan bahwa setiap faktur penjualan hanya dapat diterbitkan apabila ketiga piston dokumen sinkron: <strong>Customer Order (CO)</strong>, <strong>Sales Order (SO)</strong> yang disetujui, dan <strong>Bill of Lading (BOL)</strong> yang terkonfirmasi gudang.</p>
+          <p><strong class="text-slate-100">Diagnostik Saat Ini:</strong> Piston <span class="font-mono-tech">B.O.L.</span> mengalami pergeseran (<em>misaligned</em>), memungkinkan faktur terbit tanpa bukti pengiriman barang (memicu temuan Pod 1) atau pengiriman terjadi tanpa penagihan (memicu temuan Pod 2). Klik <strong>"Uji Remediasi Kontrol"</strong> di bilah atas untuk mensimulasikan penguncian interlock otomatis.</p>
+        </div>
+      `,
+      journalHtml: ""
+    },
+    valve: {
+      title: "Komponen Mekanis: Credit Limit Override Valve Assembly",
+      badge: "SUB-ASSEMBLY // CREDIT AUTHORIZATION",
+      badgeColor: "text-amber-400 border-amber-500/30 bg-amber-500/10",
+      body: `
+        <div class="space-y-2 text-sm text-slate-300 leading-relaxed">
+          <p><strong class="text-slate-100">Fungsi Pengendalian:</strong> Otorisasi kredit harus dilakukan sebelum barang dikirim (<em>proper authorization of credit</em>) guna meminimalkan risiko piutang tak tertagih dan menjaga asersi <em>Realizable Value</em>.</p>
+          <p><strong class="text-slate-100">Diagnostik Saat Ini:</strong> Tuas katup dalam posisi terbuka (<span class="font-mono-tech text-red-400">CR-BYPASS BREACHED</span>), memungkinkan staf bagian penjualan melakukan <em>override</em> batas kredit secara sepihak tanpa persetujuan Departemen Kredit independen.</p>
+        </div>
+      `,
+      journalHtml: ""
+    },
+    gauge: {
+      title: "Komponen Mekanis: Master Price Comparator Gauge",
+      badge: "SUB-ASSEMBLY // ACCURACY CONTROL",
+      badgeColor: "text-sky-400 border-sky-500/30 bg-sky-500/10",
+      body: `
+        <div class="space-y-2 text-sm text-slate-300 leading-relaxed">
+          <p><strong class="text-slate-100">Fungsi Pengendalian:</strong> Memvalidasi harga satuan dan persentase diskon pada faktur penjualan terhadap <em>Master Price File</em> yang telah diotorisasi manajemen (menguji asersi <strong>Accuracy</strong>).</p>
+          <p><strong class="text-slate-100">Diagnostik Saat Ini:</strong> Jarum indikator menyimpang ke <span class="font-mono-tech text-amber-400">-15%</span> akibat pemberian diskon tak terotorisasi pada transaksi <span class="font-mono-tech">INV-2023-8815</span> (Pod 3).</p>
+        </div>
+      `,
+      journalHtml: ""
+    }
+  };
+
+  // Format Rupiah helper
+  function formatIDR(num) {
+    return 'Rp' + Math.abs(num).toLocaleString('id-ID');
+  }
+
+  // Set Direction of Testing Mode (Neutral / Vouching / Tracing)
+  function setAuditMode(mode) {
+    currentMode = mode;
+
+    const btnNeutral = document.getElementById('btnNeutral');
+    const btnVouch = document.getElementById('btnVouch');
+    const btnTrace = document.getElementById('btnTrace');
+
+    // Reset button styles
+    btnNeutral.className = "font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-800 transition flex items-center gap-1.5";
+    btnVouch.className = "font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-red-400 transition flex items-center gap-1.5";
+    btnTrace.className = "font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 text-slate-200 hover:border-sky-400 transition flex items-center gap-1.5";
+
+    const laserVouchGroup = document.getElementById('laserVouchGroup');
+    const laserTraceGroup = document.getElementById('laserTraceGroup');
+    const laserVouchLine = document.getElementById('laserVouch');
+    const laserTraceLine = document.getElementById('laserTrace');
+    const statusText = document.getElementById('testModeStatus');
+    const descText = document.getElementById('testModeDesc');
+    const assertionTag = document.getElementById('assertionTag');
+    const hudModePill = document.getElementById('hudModePill');
+
+    if (mode === 'vouching') {
+      btnVouch.className = "font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-500 bg-red-500/20 text-red-300 shadow-[0_0_12px_rgba(239,68,68,0.25)] transition flex items-center gap-1.5";
+      laserVouchGroup.style.opacity = '1';
+      laserTraceGroup.style.opacity = '0';
+      laserVouchLine.classList.add('laser-vouch-active');
+      laserTraceLine.classList.remove('laser-trace-active');
+
+      statusText.innerHTML = '<span class="text-red-400">ACTIVE VECTOR: VOUCHING (OCCURRENCE)</span>';
+      assertionTag.innerText = 'ASERSI: OCCURRENCE';
+      assertionTag.className = 'text-[10px] px-2 py-0.5 rounded bg-red-500/15 text-red-400 border border-red-500/30';
+      hudModePill.innerHTML = 'OPTICAL LASER: <span class="text-red-400 font-bold">VOUCHING &rarr;</span>';
+      descText.innerHTML = '<strong>Prosedur Substantif:</strong> Auditor menarik sampel dari <strong>Jurnal Penjualan</strong> &rarr; Faktur &rarr; Surat Jalan (<span class="font-mono-tech">BOL</span>). Menguji apakah transaksi yang tercatat benar-benar terjadi dan bukan fiktif (mencegah <em>overstatement</em>).';
+    } else if (mode === 'tracing') {
+      btnTrace.className = "font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-sky-400 bg-sky-500/20 text-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.25)] transition flex items-center gap-1.5";
+      laserVouchGroup.style.opacity = '0';
+      laserTraceGroup.style.opacity = '1';
+      laserTraceLine.classList.add('laser-trace-active');
+      laserVouchLine.classList.remove('laser-vouch-active');
+
+      statusText.innerHTML = '<span class="text-sky-400">ACTIVE VECTOR: TRACING (COMPLETENESS)</span>';
+      assertionTag.innerText = 'ASERSI: COMPLETENESS';
+      assertionTag.className = 'text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30';
+      hudModePill.innerHTML = 'OPTICAL LASER: <span class="text-sky-400 font-bold">&larr; TRACING</span>';
+      descText.innerHTML = '<strong>Prosedur Substantif:</strong> Auditor menarik sampel dokumen fisik dari <strong>Surat Jalan (BOL) di Gudang</strong> &rarr; Faktur Penjualan &rarr; Jurnal Penjualan. Memastikan seluruh barang yang dikirim telah ditagih dan dicatat (mencegah <em>understatement</em>).';
+    } else {
+      btnNeutral.className = "font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-sky-500/50 bg-sky-500/15 text-sky-300 transition flex items-center gap-1.5";
+      laserVouchGroup.style.opacity = '0';
+      laserTraceGroup.style.opacity = '0';
+      laserVouchLine.classList.remove('laser-vouch-active');
+      laserTraceLine.classList.remove('laser-trace-active');
+
+      statusText.innerHTML = '<span class="text-emerald-400">STANDBY: READY FOR PROCEDURE</span>';
+      assertionTag.innerText = 'ASERSI: STANDBY';
+      assertionTag.className = 'text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700';
+      hudModePill.innerText = 'OPTICAL RIG: IDLE';
+      descText.innerHTML = 'Pilih <strong>Vouching</strong> untuk menguji potensi salah saji lebih (<em>overstatement / occurrence</em>), atau <strong>Tracing</strong> untuk menguji potensi salah saji kurang (<em>understatement / completeness</em>).';
+    }
+  }
+
+  // Select any Anomaly Pod or Mechanical Sub-Assembly
+  function selectItem(itemKey) {
+    currentSelectedItem = itemKey;
+    const data = inspectionDatabase[itemKey] || inspectionDatabase.default;
+
+    // Clear Pod Selection Highlights
+    ['pod1', 'pod2', 'pod3', 'manifoldGroup', 'creditValveGroup', 'priceGaugeGroup'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('pod-selected');
+    });
+
+    // Reset Pod Buttons
+    ['btnPod1', 'btnPod2', 'btnPod3'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.classList.remove('ring-2', 'ring-amber-400');
+    });
+
+    // Highlight selected SVG element
+    const mapId = {
+      pod1: 'pod1',
+      pod2: 'pod2',
+      pod3: 'pod3',
+      manifold: 'manifoldGroup',
+      valve: 'creditValveGroup',
+      gauge: 'priceGaugeGroup'
+    };
+    const targetSvg = document.getElementById(mapId[itemKey]);
+    if (targetSvg) targetSvg.classList.add('pod-selected');
+
+    if (itemKey === 'pod1') document.getElementById('btnPod1').classList.add('ring-2', 'ring-amber-400');
+    if (itemKey === 'pod2') document.getElementById('btnPod2').classList.add('ring-2', 'ring-amber-400');
+    if (itemKey === 'pod3') document.getElementById('btnPod3').classList.add('ring-2', 'ring-amber-400');
+
+    // Automatically align laser rail if pod has associated test direction
+    if (data.modeTrigger) {
+      setAuditMode(data.modeTrigger);
+    }
+
+    // Render Inspector Detail Panel
+    const container = document.getElementById('inspectorContainer');
+    container.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h4 class="font-mono-tech text-xs sm:text-sm font-bold text-sky-400 uppercase tracking-wide">
+          ${data.title}
+        </h4>
+        <span class="font-mono-tech text-[10px] font-bold px-2.5 py-1 rounded border ${data.badgeColor}">
+          ${data.badge}
+        </span>
+      </div>
+      ${data.body}
+      ${data.journalHtml}
+    `;
+  }
+
+  // Toggle Internal Control Remediation Simulation (Before vs After Fixes)
+  function toggleRemediation() {
+    isRemediated = !isRemediated;
+
+    const btn = document.getElementById('btnRemediation');
+    const icon = document.getElementById('remediationIcon');
+    const label = document.getElementById('remediationLabel');
+    const healthBadge = document.getElementById('systemHealthBadge');
+
+    // Mechanical SVG Elements
+    const pistonBOL = document.getElementById('pistonBOL');
+    const manifoldBridgeLine = document.getElementById('manifoldBridgeLine');
+    const manifoldBeacon = document.getElementById('manifoldBeacon');
+    const manifoldLabel = document.getElementById('manifoldLabel');
+
+    const valveLever = document.getElementById('valveLever');
+    const valveKnob = document.getElementById('valveKnob');
+    const valveStatusText = document.getElementById('valveStatusText');
+    const valveFaceLeft = document.getElementById('valveFaceLeft');
+    const valveFaceTop = document.getElementById('valveFaceTop');
+
+    const gaugeNeedleGroup = document.getElementById('gaugeNeedleGroup');
+    const gaugeOuterRing = document.getElementById('gaugeOuterRing');
+    const gaugeDevText = document.getElementById('gaugeDevText');
+
+    if (isRemediated) {
+      // UI Button State
+      btn.className = "font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-500 bg-emerald-500/20 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.25)] transition flex items-center gap-1.5";
+      icon.innerText = "🔒";
+      label.innerText = "Kontrol Terpasang (Locked)";
+      healthBadge.className = "font-mono-tech text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+      healthBadge.innerText = "STATUS: KONTROL INTERNAL TERKUNCI";
+
+      // 1. Snap BOL Piston into alignment
+      pistonBOL.setAttribute('transform', 'translate(0, 0)');
+      manifoldBridgeLine.setAttribute('stroke', '#10b981');
+      manifoldBridgeLine.removeAttribute('stroke-dasharray');
+      manifoldBeacon.setAttribute('fill', '#10b981');
+      manifoldLabel.setAttribute('fill', '#34d399');
+      manifoldLabel.textContent = "3-WAY MATCH: LOCKED";
+
+      // 2. Close Credit Limit Override Valve
+      valveLever.style.transform = "rotate(-42deg)";
+      valveKnob.setAttribute('fill', '#10b981');
+      valveStatusText.setAttribute('fill', '#34d399');
+      valveStatusText.textContent = "CR-LIMIT [ENFORCED]";
+      valveFaceLeft.setAttribute('fill', 'url(#greenValveGrad)');
+      valveFaceTop.setAttribute('fill', '#34d399');
+
+      // 3. Zero Master Price Gauge Deviation
+      gaugeNeedleGroup.style.transform = "rotate(0deg)";
+      gaugeOuterRing.setAttribute('stroke', '#10b981');
+      gaugeDevText.setAttribute('fill', '#34d399');
+      gaugeDevText.textContent = "DEV: 0.0%";
+    } else {
+      // Revert to Existing Deficiency State
+      btn.className = "font-mono-tech text-xs font-semibold px-3 py-1.5 rounded-lg border border-amber-500/50 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition flex items-center gap-1.5";
+      icon.innerText = "🔓";
+      label.innerText = "Uji Remediasi Kontrol";
+      healthBadge.className = "font-mono-tech text-[11px] px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30";
+      healthBadge.innerText = "STATUS: 3 ANOMALI TERDETEKSI";
+
+      // 1. Dislocate BOL Piston
+      pistonBOL.setAttribute('transform', 'translate(10, 8)');
+      manifoldBridgeLine.setAttribute('stroke', '#ef4444');
+      manifoldBridgeLine.setAttribute('stroke-dasharray', '5,3');
+      manifoldBeacon.setAttribute('fill', '#ef4444');
+      manifoldLabel.setAttribute('fill', '#f87171');
+      manifoldLabel.textContent = "3-WAY MATCH: BROKEN";
+
+      // 2. Open Credit Limit Override Valve
+      valveLever.style.transform = "rotate(0deg)";
+      valveKnob.setAttribute('fill', '#ef4444');
+      valveStatusText.setAttribute('fill', '#f87171');
+      valveStatusText.textContent = "CR-BYPASS [BREACHED]";
+      valveFaceLeft.setAttribute('fill', 'url(#brassValveGrad)');
+      valveFaceTop.setAttribute('fill', '#fbbf24');
+
+      // 3. Deflect Gauge to -15%
+      gaugeNeedleGroup.style.transform = "rotate(-38deg)";
+      gaugeOuterRing.setAttribute('stroke', '#f59e0b');
+      gaugeDevText.setAttribute('fill', '#fbbf24');
+      gaugeDevText.textContent = "DEV: -15%";
+    }
+  }
+
+  // Interactive AJE Calculator
+  function recalculateAJE() {
+    const aje1 = document.getElementById('chkAje1').checked;
+    const aje2 = document.getElementById('chkAje2').checked;
+    const aje3 = document.getElementById('chkAje3').checked;
+
+    let totalDebit = 0;
+    let totalCredit = 0;
+    let netSalesImpact = 0;
+    let count = 0;
+
+    if (aje1) {
+      totalDebit += 1200000000;
+      totalCredit += 1200000000;
+      netSalesImpact -= 1200000000;
+      count++;
+    }
+    if (aje2) {
+      totalDebit += 900000000;
+      totalCredit += 900000000;
+      netSalesImpact += 900000000;
+      count++;
+    }
+    if (aje3) {
+      totalDebit += 150000000;
+      totalCredit += 150000000;
+      netSalesImpact += 150000000;
+      count++;
+    }
+
+    const auditedSales = UNADJUSTED_SALES + netSalesImpact;
+    const impactSign = netSalesImpact > 0 ? '+' : (netSalesImpact < 0 ? '-' : '');
+
+    document.getElementById('ajeCountBadge').innerText = `${count}/3 AJE POSTED`;
+    document.getElementById('ajeBalanceStatus').innerText = count === 3
+      ? 'AJE BALANCE: FULLY POSTED & VERIFIED'
+      : (count === 0 ? 'AJE BALANCE: UNADJUSTED BOOK VALUE' : 'AJE BALANCE: PARTIAL ADJUSTMENT');
+
+    document.getElementById('ajeBalanceStatus').className = count === 3
+      ? 'text-sm font-bold text-emerald-400 mb-1.5'
+      : 'text-sm font-bold text-amber-400 mb-1.5';
+
+    document.getElementById('ajeBalanceNumbers').innerHTML = `
+      &Sigma; DEBIT: ${formatIDR(totalDebit)} &nbsp;|&nbsp; &Sigma; KREDIT: ${formatIDR(totalCredit)}<br>
+      <span class="text-slate-400">Dampak Bersih Penjualan: ${impactSign}${formatIDR(netSalesImpact)} | Saldo Audited: ${formatIDR(auditedSales)}</span>
+    `;
+  }
+
+  // Automated Sequential Audit Sweep Walkthrough
+  function runAutoSweep() {
+    if (sweepInterval) {
+      clearInterval(sweepInterval);
+      sweepInterval = null;
+    }
+
+    const sweepRect = document.getElementById('opticalSweepRect');
+    sweepRect.setAttribute('opacity', '1');
+    sweepRect.classList.add('scan-beam');
+
+    const sequence = ['pod1', 'pod2', 'pod3'];
+    let idx = 0;
+
+    selectItem(sequence[0]);
+
+    sweepInterval = setInterval(() => {
+      idx++;
+      if (idx < sequence.length) {
+        selectItem(sequence[idx]);
+      } else {
+        clearInterval(sweepInterval);
+        sweepInterval = null;
+        sweepRect.setAttribute('opacity', '0');
+        sweepRect.classList.remove('scan-beam');
+      }
+    }, 2600);
+  }
+
+  // Initialize Default View on Load
+  window.addEventListener('DOMContentLoaded', () => {
+    selectItem('default');
+    recalculateAJE();
+  });
+</script>
+
+</body>
+</html>
